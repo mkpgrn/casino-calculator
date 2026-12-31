@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
 // What the player has chosen. Every tap or slide changes this, then calls update().
-const choices = { game: "blackjack", table: "typical", bet: 100, hours: 4 };
+const choices = { game: "blackjack", table: "typical", bet: 25, hours: 2 };
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -90,7 +90,7 @@ try {
   if (game in GAMES) choices.game = game;
   if (table) choices.table = table;
   if (bet >= 1 && bet <= 100000) choices.bet = Number(bet);
-  if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || 4));
+  if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || choices.hours));
 } catch {}
 
 byId("game").replaceChildren(

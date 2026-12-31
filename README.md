@@ -2,9 +2,9 @@
 
 This app helps casino visitors understand their expected wins and losses -- and the outlier scenarios -- based on the game they choose, how much they bet, how long they play and how busy the table is.
 
-**[Try it](https://claude.ai/artifact/5hNKGfxy92wUyQDpicYMsp)**
+**[Try it](https://mkpgrn.github.io/casino-calculator/)**
 
-<img src="screenshot.png" alt="The calculator showing a four-hour blackjack session at $100 a hand: lose $2,600 on a bad night, lose $140 on a typical night, win $2,300 on a good night" width="375">
+<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $450 on a bad night, lose $18 on a typical night, win $420 on a good night" width="375">
 
 ## Why I built it
 
