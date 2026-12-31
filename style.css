@@ -49,7 +49,10 @@ h1 {
 
 /* One column on phones, two on wider screens */
 .columns { display: grid; gap: 26px 48px; }
-@media (min-width: 700px) { .columns { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 700px) {
+  /* 328px is the room the chips and bet box need to share a row */
+  .columns { grid-template-columns: minmax(328px, 1fr) 1fr; column-gap: 32px; }
+}
 
 form { display: grid; gap: 20px; align-content: start; }
 .question { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 17px; font-weight: 700; }
@@ -74,17 +77,16 @@ output { font-size: 22px; font-weight: 800; }
 .green { --chip: var(--green); }
 .black { --chip: var(--black); }
 .purple { --chip: var(--purple); }
-.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--background), 0 0 0 6px var(--text); }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--background), 0 0 0 5px var(--text); }
 .bet-box {
   flex: 1 1 76px; /* moves to its own line on very narrow phones */
   display: flex;
   align-items: center;
   height: 48px;
-  margin-left: 6px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 10px;
   background: var(--field);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 800;
 }
 .bet-box:focus-within { outline: 3px solid var(--text); }
@@ -122,10 +124,10 @@ output { font-size: 22px; font-weight: 800; }
 .tables button[aria-pressed="true"] { background: var(--text); color: var(--background); }
 
 /* Results: chips stack up from the break-even line, or hang below it */
-#results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; align-content: start; text-align: center; }
+#results { container-type: inline-size; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; align-content: start; text-align: center; }
 #results.waiting { opacity: 0.35; }
 #results p { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.15; }
-#results strong { display: block; width: min-content; margin: 3px auto 0; font-size: clamp(21px, 5.6vw, 30px); font-weight: 800; letter-spacing: -0.02em; }
+#results strong { display: block; width: min-content; margin: 3px auto 0; font-size: clamp(21px, 7cqi, 30px); font-weight: 800; letter-spacing: -0.02em; }
 .stack { display: flex; align-items: center; gap: 1px; }
 .won { --chip: var(--green); flex-direction: column-reverse; padding-bottom: 2px; }
 .lost { --chip: var(--red); flex-direction: column; padding-top: 2px; }
