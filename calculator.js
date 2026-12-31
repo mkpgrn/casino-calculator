@@ -1,18 +1,62 @@
 // The math. Nothing in this file knows about the web page,
 // which is what lets calculator.test.js check it by itself.
 
+// Each game's facts:
+//   houseEdge          the share of every dollar bet that the casino keeps
+//   standardDeviation  how far one round swings, measured in bets
+//   tables             how many rounds you play per hour, by how full it is
+//
+// Sources:
+//   Edges and deviations: https://wizardofodds.com/gambling/house-edge/
+//   Pace by number of players: Jim Kilby's "Casino Operations Management",
+//   as cited at https://wizardofodds.com/ask-the-wizard/136/
 const GAMES = {
   blackjack: {
     name: "Blackjack",
-    // The casino keeps about 0.5% of every dollar bet. Varies with table rules.
-    houseEdge: 0.005,
-    // How far one hand swings, measured in bets.
-    // Source: https://wizardofodds.com/gambling/house-edge/
+    round: "hand",
+    betType: "basic strategy",
+    houseEdge: 0.005, // varies with table rules
     standardDeviation: 1.15,
-    // More players means a longer wait between your hands.
-    // Typical (5 players) and quiet (3) are Jim Kilby's figures, as cited by
-    // Wizard of Odds. Full (7) is rounded from sources that say 52 to 56.
-    handsPerHour: { full: 55, typical: 70, quiet: 105 },
+    tables: {
+      full: { players: 7, roundsPerHour: 55 }, // rounded: sources say 52 to 56
+      typical: { players: 5, roundsPerHour: 70 },
+      quiet: { players: 3, roundsPerHour: 105 },
+    },
+  },
+  roulette: {
+    name: "Roulette",
+    round: "spin",
+    betType: "even-money bets such as red or black, on a double-zero wheel",
+    houseEdge: 2 / 38, // 5.26%: 18 pockets win, 20 lose, out of 38
+    standardDeviation: 1.0, // betting on single numbers would be about 5.76
+    tables: {
+      full: { players: 6, roundsPerHour: 35 },
+      typical: { players: 5, roundsPerHour: 48 },
+      quiet: { players: 3, roundsPerHour: 60 },
+    },
+  },
+  craps: {
+    name: "Craps",
+    round: "round",
+    betType: "the pass line only (one round takes about 3.4 rolls)",
+    houseEdge: 0.0141,
+    standardDeviation: 1.0,
+    // The source counts rolls: 102, 135 and 216 an hour. Only 29.6% of rolls
+    // start a new round, so these are those numbers times 0.296.
+    tables: {
+      full: { players: 11, roundsPerHour: 30 },
+      typical: { players: 7, roundsPerHour: 40 },
+      quiet: { players: 3, roundsPerHour: 64 },
+    },
+  },
+  baccarat: {
+    name: "Baccarat",
+    round: "hand",
+    betType: "the Banker bet, with the usual 5% commission",
+    houseEdge: 0.0106,
+    standardDeviation: 0.93,
+    // An average. We found no figures by number of players.
+    tables: { typical: { roundsPerHour: 72 } },
   },
 };
 
@@ -21,18 +65,18 @@ const GAMES = {
 const TEN_PERCENT_POINT = 1.2816;
 
 function calculateSession({ game, bet, hours, table }) {
-  const { houseEdge, standardDeviation, handsPerHour } = GAMES[game];
+  const { houseEdge, standardDeviation, tables } = GAMES[game];
 
-  const hands = hours * handsPerHour[table];
-  const totalBet = hands * bet;
+  const rounds = hours * tables[table].roundsPerHour;
+  const totalBet = rounds * bet;
   const expectedLoss = totalBet * houseEdge;
 
-  // Luck partly cancels out, so the swing grows with the SQUARE ROOT of hands:
-  // four times as many hands gives only twice the swing.
-  const swing = bet * standardDeviation * Math.sqrt(hands);
+  // Luck partly cancels out, so the swing grows with the SQUARE ROOT of
+  // rounds: four times as many gives only twice the swing.
+  const swing = bet * standardDeviation * Math.sqrt(rounds);
 
   return {
-    hands,
+    rounds,
     totalBet,
     expectedLoss,
     swing,

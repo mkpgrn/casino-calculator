@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require("node:test");
 const assert = require("node:assert");
-const { calculateSession } = require("./calculator.js");
+const { GAMES, calculateSession } = require("./calculator.js");
 
 const night = { game: "blackjack", bet: 100, hours: 4, table: "typical" };
 
@@ -11,7 +11,7 @@ function assertClose(actual, expected, tolerance) {
 
 test("matches the example in the project plan", () => {
   const result = calculateSession(night);
-  assert.equal(result.hands, 280);
+  assert.equal(result.rounds, 280);
   assert.equal(result.totalBet, 28000);
   assertClose(result.expectedLoss, 140, 0.01);
   assertClose(result.p10, -2600, 50);
@@ -30,4 +30,28 @@ test("the emptier the table, the more you play and the more it costs", () => {
   const lossAt = (table) => calculateSession({ ...night, table }).expectedLoss;
   assert.ok(lossAt("full") < lossAt("typical"));
   assert.ok(lossAt("typical") < lossAt("quiet"));
+});
+
+// These odds can be worked out exactly, so check our figures against the math.
+// For a bet that wins or loses one unit, the edge is (chance of losing - winning).
+test("roulette's edge matches the wheel: 18 of 38 pockets win", () => {
+  assertClose(GAMES.roulette.houseEdge, 20 / 38 - 18 / 38, 0.0001);
+});
+
+test("craps' edge matches the dice: the pass line wins 244 times in 495", () => {
+  assertClose(GAMES.craps.houseEdge, 251 / 495 - 244 / 495, 0.0001);
+});
+
+test("baccarat's edge matches the cards: Banker wins pay 0.95", () => {
+  // Chances for eight decks. The rest are ties, where no money moves.
+  assertClose(GAMES.baccarat.houseEdge, 0.446247 - 0.458597 * 0.95, 0.0001);
+});
+
+test("every game gives a sensible result at every table", () => {
+  for (const [game, { tables }] of Object.entries(GAMES)) {
+    for (const table of Object.keys(tables)) {
+      const { p10, p50, p90 } = calculateSession({ ...night, game, table });
+      assert.ok(p10 < p50 && p50 < p90, `${game}, ${table}`);
+    }
+  }
 });

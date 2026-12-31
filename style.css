@@ -18,8 +18,8 @@ main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
 h1 { margin: 0; font: 700 clamp(32px, 6vw, 52px)/1.05 Rokkitt, Georgia, serif; text-wrap: balance; }
 #summary { margin: 12px 0 24px; font-size: 18px; min-height: 3em; }
 
-form { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 12px; }
-label { font-size: 14px; font-weight: 600; }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+label { flex: 1 1 130px; font-size: 14px; font-weight: 600; }
 input, select {
   display: block;
   width: 100%;
@@ -33,6 +33,8 @@ input, select {
   color-scheme: light;
   font: 600 18px Figtree, system-ui, sans-serif;
 }
+label.wide { flex-basis: 200px; }
+label[hidden] { display: none; }
 input:invalid { background: var(--chip); }
 :focus-visible { outline: 3px solid var(--chip); outline-offset: 3px; }
 
@@ -42,7 +44,7 @@ svg { display: block; width: 100%; height: 100%; }
 #curve { fill: var(--ivory); }
 #chart i { position: absolute; bottom: 0; height: 40%; border-left: 2px solid var(--felt); }
 #break-even { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #d4405f; }
-#break-even span { position: absolute; top: 0; left: 8px; font-size: 14px; white-space: nowrap; }
+#break-even span { position: absolute; top: 0; right: 8px; font-size: 14px; white-space: nowrap; }
 
 /* Three columns spaced to match, so each figure sits under its marker */
 dl { display: grid; grid-template-columns: repeat(3, 1fr); width: 76%; margin: 14px auto 0; text-align: center; }
@@ -55,6 +57,5 @@ footer { margin-top: 32px; font-size: 14px; max-width: 70ch; }
 
 @media (max-width: 480px) {
   dl { width: 100%; }
-  form { grid-template-columns: 1fr 1fr; }
-  form label:last-child { grid-column: 1 / -1; }
+  label.wide { flex-basis: 100%; }
 }

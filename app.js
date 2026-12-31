@@ -2,7 +2,7 @@
 
 const byId = (id) => document.getElementById(id);
 const form = byId("inputs");
-const fields = ["bet", "hours", "table"];
+const fields = ["game", "table", "bet", "hours"];
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -25,7 +25,24 @@ function drawCurve() {
   byId("curve").setAttribute("d", `M0,100 L${points.join(" L")} L100,100 Z`);
 }
 
+const TABLE_NAMES = { full: "Full", typical: "Typical", quiet: "Quiet" };
+
+// Fills the "Your table" menu with the chosen game's options.
+function showTables(wanted) {
+  const { tables } = GAMES[byId("game").value];
+  const options = Object.entries(tables).map(
+    ([key, { players }]) => new Option(`${TABLE_NAMES[key]} (${players} players)`, key)
+  );
+  byId("table").replaceChildren(...options);
+  byId("table").value = wanted in tables ? wanted : "typical";
+  byId("table-label").hidden = options.length === 1; // nothing to choose
+}
+
 function update() {
+  const game = GAMES[byId("game").value];
+  byId("game-name").textContent = game.name.toLowerCase();
+  byId("bet-label").textContent = `Bet per ${game.round} ($)`;
+
   const valid = form.checkValidity();
   byId("results").classList.toggle("waiting", !valid);
   if (!valid) {
@@ -34,7 +51,7 @@ function update() {
   }
 
   const result = calculateSession({
-    game: "blackjack",
+    game: byId("game").value,
     bet: Number(byId("bet").value),
     hours: Number(byId("hours").value),
     table: byId("table").value,
@@ -42,8 +59,14 @@ function update() {
 
   const totalBet = "$" + Math.round(result.totalBet).toLocaleString("en-US");
   byId("summary").textContent =
-    `Over about ${Math.round(result.hands)} hands you bet ${totalBet} in total. ` +
+    `Over about ${Math.round(result.rounds).toLocaleString("en-US")} ${game.round}s you bet ${totalBet} in total. ` +
     `The expected loss is about ${about(result.expectedLoss)}.`;
+
+  const pace = game.tables[byId("table").value].roundsPerHour;
+  byId("assumptions").textContent =
+    `A rough estimate. Assumes the same bet every ${game.round} and ${game.betType}. ` +
+    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge, a standard deviation of ` +
+    `${game.standardDeviation.toFixed(2)} bets and ${pace} ${game.round}s an hour.`;
 
   byId("p10").textContent = winOrLose(result.p10);
   byId("p50").textContent = winOrLose(result.p50);
@@ -57,10 +80,20 @@ function update() {
   } catch {}
 }
 
+// Set up the page, starting from the inputs used last time, if any.
+let saved = {};
 try {
-  for (const id of fields) byId(id).value = localStorage.getItem(id) ?? byId(id).value;
+  for (const id of fields) saved[id] = localStorage.getItem(id);
 } catch {}
 
+const games = Object.entries(GAMES).map(([key, { name }]) => new Option(name, key));
+byId("game").replaceChildren(...games);
+if (saved.game in GAMES) byId("game").value = saved.game;
+showTables(saved.table);
+if (saved.bet) byId("bet").value = saved.bet;
+if (saved.hours) byId("hours").value = saved.hours;
+
+byId("game").addEventListener("input", () => showTables(byId("table").value));
 form.addEventListener("input", update);
 form.addEventListener("submit", (event) => event.preventDefault());
 drawCurve();
