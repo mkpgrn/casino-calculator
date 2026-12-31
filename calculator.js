@@ -4,9 +4,14 @@
 const GAMES = {
   blackjack: {
     name: "Blackjack",
-    houseEdge: 0.005, // the casino keeps about 0.5% of every dollar bet
-    standardDeviation: 1.15, // how far one hand swings, measured in bets
-    handsPerHour: { slow: 70, fast: 100 }, // placeholders until we check a source
+    // The casino keeps about 0.5% of every dollar bet. Varies with table rules.
+    houseEdge: 0.005,
+    // How far one hand swings, measured in bets.
+    // Source: https://wizardofodds.com/gambling/house-edge/
+    standardDeviation: 1.15,
+    // Slow is 5 players at the table, fast is 3.
+    // Source: Jim Kilby's figures, as cited by Wizard of Odds.
+    handsPerHour: { slow: 70, fast: 105 },
   },
 };
 
