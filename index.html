@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Casino session calculator</title>
+  <meta name="claude:search" content="A casino session calculator for blackjack. Enter a bet, hours of play and table speed to see the expected loss and the range from a bad night to a good night, drawn as a bell curve on burgundy table felt. Also known as a gambling odds, house edge or variance calculator.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@700&family=Figtree:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>What could a night of blackjack cost?</h1>
+      <p id="summary" aria-live="polite"></p>
+    </header>
+
+    <form id="inputs">
+      <label>Bet per hand ($)
+        <input id="bet" type="number" min="1" max="100000" step="any" value="100" inputmode="decimal" required>
+      </label>
+      <label>Hours of play
+        <input id="hours" type="number" min="0.5" max="24" step="any" value="4" inputmode="decimal" required>
+      </label>
+      <label>Table speed
+        <select id="speed">
+          <option value="slow">Slow</option>
+          <option value="fast">Fast</option>
+        </select>
+      </label>
+    </form>
+
+    <section id="results" aria-label="Range of results">
+      <div id="chart">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="curve"></path></svg>
+        <div id="break-even"><span>Break even</span></div>
+        <i style="left: 25.4%"></i><i style="left: 50%"></i><i style="left: 74.6%"></i>
+      </div>
+      <dl>
+        <div><dt>Bad night</dt><dd id="p10"></dd><small>1 in 10 is worse</small></div>
+        <div><dt>Typical night</dt><dd id="p50"></dd><small>Half are worse</small></div>
+        <div><dt>Good night</dt><dd id="p90"></dd><small>1 in 10 is better</small></div>
+      </dl>
+    </section>
+
+    <footer>
+      <p>A rough estimate. Assumes the same bet every hand, basic strategy, a 0.5% house edge and a standard deviation of 1.15 bets per hand. Slow is 70 hands an hour, fast is 100.</p>
+    </footer>
+  </main>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
