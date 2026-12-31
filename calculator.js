@@ -9,9 +9,10 @@ const GAMES = {
     // How far one hand swings, measured in bets.
     // Source: https://wizardofodds.com/gambling/house-edge/
     standardDeviation: 1.15,
-    // Slow is 5 players at the table, fast is 3.
-    // Source: Jim Kilby's figures, as cited by Wizard of Odds.
-    handsPerHour: { slow: 70, fast: 105 },
+    // More players means a longer wait between your hands.
+    // Typical (5 players) and quiet (3) are Jim Kilby's figures, as cited by
+    // Wizard of Odds. Full (7) is rounded from sources that say 52 to 56.
+    handsPerHour: { full: 55, typical: 70, quiet: 105 },
   },
 };
 
@@ -19,10 +20,10 @@ const GAMES = {
 // below the middle, and 10% fall more than 1.2816 above it.
 const TEN_PERCENT_POINT = 1.2816;
 
-function calculateSession({ game, bet, hours, speed }) {
+function calculateSession({ game, bet, hours, table }) {
   const { houseEdge, standardDeviation, handsPerHour } = GAMES[game];
 
-  const hands = hours * handsPerHour[speed];
+  const hands = hours * handsPerHour[table];
   const totalBet = hands * bet;
   const expectedLoss = totalBet * houseEdge;
 

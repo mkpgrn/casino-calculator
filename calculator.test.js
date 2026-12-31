@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { calculateSession } = require("./calculator.js");
 
-const night = { game: "blackjack", bet: 100, hours: 4, speed: "slow" };
+const night = { game: "blackjack", bet: 100, hours: 4, table: "typical" };
 
 function assertClose(actual, expected, tolerance) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
@@ -26,7 +26,8 @@ test("four times the hours costs four times as much but swings only twice as far
   assertClose(long.swing, short.swing * 2, 0.01);
 });
 
-test("a fast table costs more than a slow one", () => {
-  const fast = calculateSession({ ...night, speed: "fast" });
-  assert.ok(fast.expectedLoss > calculateSession(night).expectedLoss);
+test("the emptier the table, the more you play and the more it costs", () => {
+  const lossAt = (table) => calculateSession({ ...night, table }).expectedLoss;
+  assert.ok(lossAt("full") < lossAt("typical"));
+  assert.ok(lossAt("typical") < lossAt("quiet"));
 });

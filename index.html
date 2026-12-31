@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Casino session calculator</title>
-  <meta name="claude:search" content="A casino session calculator for blackjack. Enter a bet, hours of play and table speed to see the expected loss and the range from a bad night to a good night, drawn as a bell curve on burgundy table felt. Also known as a gambling odds, house edge or variance calculator.">
+  <meta name="claude:search" content="A casino session calculator for blackjack. Enter a bet, hours of play and how full the table is to see the expected loss and the range from a bad night to a good night, drawn as a bell curve on burgundy table felt. Also known as a gambling odds, house edge or variance calculator.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@700&family=Figtree:wght@400;600&display=swap">
   <link rel="stylesheet" href="style.css">
@@ -22,10 +22,11 @@
       <label>Hours of play
         <input id="hours" type="number" min="0.5" max="24" step="any" value="4" inputmode="decimal" required>
       </label>
-      <label>Table speed
-        <select id="speed">
-          <option value="slow">Slow</option>
-          <option value="fast">Fast</option>
+      <label>Your table
+        <select id="table">
+          <option value="full">Full (7 players)</option>
+          <option value="typical" selected>Typical (5 players)</option>
+          <option value="quiet">Quiet (3 players)</option>
         </select>
       </label>
     </form>
@@ -44,7 +45,7 @@
     </section>
 
     <footer>
-      <p>A rough estimate. Assumes the same bet every hand, basic strategy, a 0.5% house edge and a standard deviation of 1.15 bets per hand. Slow is 70 hands an hour (about 5 players), fast is 105 (about 3 players).</p>
+      <p>A rough estimate. Assumes the same bet every hand, basic strategy, a 0.5% house edge and a standard deviation of 1.15 bets per hand. A full table plays about 55 hands an hour, a typical one 70 and a quiet one 105.</p>
     </footer>
   </main>
   <script src="calculator.js"></script>

@@ -2,7 +2,7 @@
 
 const byId = (id) => document.getElementById(id);
 const form = byId("inputs");
-const fields = ["bet", "hours", "speed"];
+const fields = ["bet", "hours", "table"];
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -37,7 +37,7 @@ function update() {
     game: "blackjack",
     bet: Number(byId("bet").value),
     hours: Number(byId("hours").value),
-    speed: byId("speed").value,
+    table: byId("table").value,
   });
 
   const totalBet = "$" + Math.round(result.totalBet).toLocaleString("en-US");

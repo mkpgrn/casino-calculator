@@ -55,5 +55,6 @@ footer { margin-top: 32px; font-size: 14px; max-width: 70ch; }
 
 @media (max-width: 480px) {
   dl { width: 100%; }
-  label { font-size: 13px; }
+  form { grid-template-columns: 1fr 1fr; }
+  form label:last-child { grid-column: 1 / -1; }
 }
