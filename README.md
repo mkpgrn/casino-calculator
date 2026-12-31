@@ -8,7 +8,7 @@ This app helps casino visitors understand their expected wins and losses -- and 
 
 ## Why I built it
 
-I have a background working with the casino industry, and I've noticed that a lot of people, even regular players, don't know what to expect when they bet a certain amount. I wanted to make that math really simple.
+Early in my career, I spent a couple of years in finance covering the casino industry. I've noticed that a lot of people, even regular players, don't know what to expect when they bet a certain amount. I wanted to make that math really simple.
 
 I believe gambling can be really fun when it's done appropriately and with full information. You are paying for entertainment, and over enough bets the house always wins. So a healthy way to walk in is: "I'm going to play for a couple of hours, and it will probably cost me about this much. It might cost me a fair amount more, and I'm okay with that. I might also win."
 
@@ -35,7 +35,7 @@ Two forces set those numbers. The **house edge** is the casino's average cut of 
 
 I'm a marketer, not an engineer. This is a project about learning to code and learning to build with AI. I believe roles are blending, and that people need to understand what's behind the work they do and be able to flex into different roles.
 
-I came up with the idea and made the product and design decisions. Claude, Anthropic's AI, wrote most of the code and explained it to me along the way. The commit history shows who did what.
+I came up with the idea and made the product and design decisions. Claude, Anthropic's AI, wrote most of the code and explained it to me along the way. Claude also wrote this README, based on an interview with me. The commit history shows who did what.
 
 It's plain HTML, CSS and JavaScript, with nothing to install. To run it, download the files and open `index.html`. To check the math, install [Node.js](https://nodejs.org) and run `node --test`.
 
