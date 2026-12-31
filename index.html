@@ -3,49 +3,62 @@
 <head>
   <meta charset="utf-8">
   <title>Casino session calculator</title>
-  <meta name="claude:search" content="A casino session calculator for blackjack, roulette, craps and baccarat. Pick a game, a bet, hours of play and how full the table is to see the expected loss and the range from a bad night to a good night, drawn as a bell curve on burgundy table felt. Also known as a gambling odds, house edge or variance calculator.">
+  <meta name="claude:search" content="A casino session calculator for blackjack, roulette, craps and baccarat. Tap a chip to set a bet, slide the hours and choose how busy the table is to see a bad, typical and good night as stacks of casino chips above or below a break-even line, on muted gold. Also known as a gambling odds, house edge or variance calculator.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@700&family=Figtree:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <header>
-      <h1>What could a night of <span id="game-name">blackjack</span> cost?</h1>
-      <p id="summary" aria-live="polite"></p>
-    </header>
+    <!-- The game menu is invisible and sits on top of the underlined word -->
+    <h1>What will a night of
+      <span class="game-picker"><span id="game-name">blackjack</span><select id="game" aria-label="Game"></select></span>
+      cost you?</h1>
 
-    <form id="inputs">
-      <label class="wide">Game
-        <select id="game"></select>
-      </label>
-      <label class="wide" id="table-label">Your table
-        <select id="table"></select>
-      </label>
-      <label><span id="bet-label">Bet per hand ($)</span>
-        <input id="bet" type="number" min="1" max="100000" step="any" value="100" inputmode="decimal" required>
-      </label>
-      <label>Hours of play
-        <input id="hours" type="number" min="0.5" max="24" step="any" value="4" inputmode="decimal" required>
-      </label>
-    </form>
+    <div class="columns">
+      <form id="inputs">
+        <div>
+          <div class="question"><label for="bet">Bet per <span id="round-name">hand</span></label></div>
+          <div class="bet-row">
+            <button type="button" class="chip red" data-bet="5">$5</button>
+            <button type="button" class="chip green" data-bet="25">$25</button>
+            <button type="button" class="chip black" data-bet="100">$100</button>
+            <button type="button" class="chip purple" data-bet="500">$500</button>
+            <span class="bet-box">$<input id="bet" type="number" min="1" max="100000" step="any" value="100" inputmode="decimal" required></span>
+          </div>
+        </div>
 
-    <section id="results" aria-label="Range of results">
-      <div id="chart">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="curve"></path></svg>
-        <div id="break-even"><span>Break even</span></div>
-        <i style="left: 25.4%"></i><i style="left: 50%"></i><i style="left: 74.6%"></i>
-      </div>
-      <dl>
-        <div><dt>Bad night</dt><dd id="p10"></dd><small>1 in 10 is worse</small></div>
-        <div><dt>Typical night</dt><dd id="p50"></dd><small>Half are worse</small></div>
-        <div><dt>Good night</dt><dd id="p90"></dd><small>1 in 10 is better</small></div>
-      </dl>
-    </section>
+        <div>
+          <div class="question"><label for="hours">How long will you play?</label><output id="hours-text" for="hours"></output></div>
+          <input id="hours" type="range" min="1" max="24" step="1" value="4">
+          <div class="ticks" aria-hidden="true">
+            <span style="--hour: 1">1</span><span style="--hour: 6">6</span><span style="--hour: 12">12</span><span style="--hour: 18">18</span><span style="--hour: 24">24</span>
+          </div>
+        </div>
 
-    <footer>
-      <p id="assumptions"></p>
-    </footer>
+        <div id="table-question">
+          <div class="question" id="table-label">How busy is the table?</div>
+          <div class="tables" role="group" aria-labelledby="table-label">
+            <button type="button" data-table="quiet">Quiet<small></small></button>
+            <button type="button" data-table="typical">Typical<small></small></button>
+            <button type="button" data-table="full">Full<small></small></button>
+          </div>
+        </div>
+      </form>
+
+      <section id="results" aria-label="Range of results">
+        <p>Bad night <strong id="p10"></strong></p>
+        <p>Typical night <strong id="p50"></strong></p>
+        <p>Good night <strong id="p90"></strong></p>
+        <!-- app.js fills these with chips -->
+        <div class="stack won"></div><div class="stack won"></div><div class="stack won"></div>
+        <div class="break-even">Break even</div>
+        <div class="stack lost"></div><div class="stack lost"></div><div class="stack lost"></div>
+      </section>
+    </div>
+
+    <p id="summary" aria-live="polite"></p>
+    <footer>One night in 10 is worse than the bad night, and one in 10 is better than the good one. <span id="assumptions"></span></footer>
   </main>
   <script src="calculator.js"></script>
   <script src="app.js"></script>

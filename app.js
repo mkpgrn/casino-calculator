@@ -1,100 +1,129 @@
 // Connects the page to the math: read the inputs, calculate, show the results.
 
 const byId = (id) => document.getElementById(id);
-const form = byId("inputs");
-const fields = ["game", "table", "bet", "hours"];
+const all = (selector) => [...document.querySelectorAll(selector)];
+
+// What the player has chosen. Every tap or slide changes this, then calls update().
+const choices = { game: "blackjack", table: "typical", bet: 100, hours: 4 };
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
 function about(amount) {
   const rounded = Number(Math.abs(amount).toPrecision(2));
+  if (rounded >= 1000000) return `$${rounded / 1000000}M`;
   return "$" + rounded.toLocaleString("en-US");
 }
 
 const winOrLose = (amount) => (amount < 0 ? "Lose " : "Win ") + about(amount);
+const wholeNumber = (number) => Math.round(number).toLocaleString("en-US");
 
-// The chart spans 2.6 swings either side of the typical night.
-const CHART_REACH = 2.6;
+// The biggest of the three results gets this many chips. The others are drawn
+// to the same scale, with at least one chip each.
+const TALLEST_STACK = 8;
 
-function drawCurve() {
-  const points = [];
-  for (let x = 0; x <= 100; x++) {
-    const swings = (x / 50 - 1) * CHART_REACH;
-    points.push(`${x},${100 - 86 * Math.exp(-(swings ** 2) / 2)}`);
-  }
-  byId("curve").setAttribute("d", `M0,100 L${points.join(" L")} L100,100 Z`);
+function drawStacks(results) {
+  const biggest = Math.max(...results.map(Math.abs));
+  const chips = (amount) =>
+    amount > 0 ? Math.max(1, Math.round((amount / biggest) * TALLEST_STACK)) : 0;
+
+  all(".won").forEach((stack, i) => (stack.innerHTML = "<i></i>".repeat(chips(results[i]))));
+  all(".lost").forEach((stack, i) => (stack.innerHTML = "<i></i>".repeat(chips(-results[i]))));
 }
 
-const TABLE_NAMES = { full: "Full", typical: "Typical", quiet: "Quiet" };
+// Makes the inputs match the choices: which chip is ringed, slider position, etc.
+function showChoices(game) {
+  byId("game").value = choices.game;
+  byId("game-name").textContent = game.name.toLowerCase();
+  byId("round-name").textContent = game.round;
 
-// Fills the "Your table" menu with the chosen game's options.
-function showTables(wanted) {
-  const { tables } = GAMES[byId("game").value];
-  const options = Object.entries(tables).map(
-    ([key, { players }]) => new Option(`${TABLE_NAMES[key]} (${players} players)`, key)
-  );
-  byId("table").replaceChildren(...options);
-  byId("table").value = wanted in tables ? wanted : "typical";
-  byId("table-label").hidden = options.length === 1; // nothing to choose
+  for (const chip of all("[data-bet]")) {
+    chip.setAttribute("aria-pressed", Number(chip.dataset.bet) === choices.bet);
+  }
+
+  byId("hours").value = choices.hours;
+  byId("hours").style.setProperty("--filled", (choices.hours - 1) / 23);
+  byId("hours-text").textContent = choices.hours + (choices.hours === 1 ? " hour" : " hours");
+
+  // Baccarat has only one table option, so there is nothing to ask.
+  byId("table-question").hidden = Object.keys(game.tables).length === 1;
+  for (const button of all("[data-table]")) {
+    const table = game.tables[button.dataset.table];
+    button.setAttribute("aria-pressed", button.dataset.table === choices.table);
+    if (table) button.querySelector("small").textContent = `${table.players} players`;
+  }
 }
 
 function update() {
-  const game = GAMES[byId("game").value];
-  byId("game-name").textContent = game.name.toLowerCase();
-  byId("bet-label").textContent = `Bet per ${game.round} ($)`;
+  const game = GAMES[choices.game];
+  if (!(choices.table in game.tables)) choices.table = "typical";
+  showChoices(game);
 
-  const valid = form.checkValidity();
+  const valid = byId("bet").checkValidity();
   byId("results").classList.toggle("waiting", !valid);
   if (!valid) {
-    byId("summary").textContent = "Enter a bet of $1 to $100,000 and between 0.5 and 24 hours.";
+    byId("summary").textContent = "Enter a bet of $1 to $100,000.";
     return;
   }
 
-  const result = calculateSession({
-    game: byId("game").value,
-    bet: Number(byId("bet").value),
-    hours: Number(byId("hours").value),
-    table: byId("table").value,
-  });
-
-  const totalBet = "$" + Math.round(result.totalBet).toLocaleString("en-US");
-  byId("summary").textContent =
-    `Over about ${Math.round(result.rounds).toLocaleString("en-US")} ${game.round}s you bet ${totalBet} in total. ` +
-    `The expected loss is about ${about(result.expectedLoss)}.`;
-
-  const pace = game.tables[byId("table").value].roundsPerHour;
-  byId("assumptions").textContent =
-    `A rough estimate. Assumes the same bet every ${game.round} and ${game.betType}. ` +
-    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge, a standard deviation of ` +
-    `${game.standardDeviation.toFixed(2)} bets and ${pace} ${game.round}s an hour.`;
-
+  const result = calculateSession(choices);
   byId("p10").textContent = winOrLose(result.p10);
   byId("p50").textContent = winOrLose(result.p50);
   byId("p90").textContent = winOrLose(result.p90);
-  byId("break-even").style.left =
-    50 + (result.expectedLoss / result.swing / CHART_REACH) * 50 + "%";
+  drawStacks([result.p10, result.p50, result.p90]);
 
-  // Remember the inputs in this browser. Some browsers block this; that's fine.
+  byId("summary").textContent =
+    `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
+  byId("assumptions").textContent =
+    `A rough estimate. Assumes the same bet every ${game.round} and ${game.betType}. ` +
+    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge, a standard deviation of ` +
+    `${game.standardDeviation.toFixed(2)} bets and ${game.tables[choices.table].roundsPerHour} ${game.round}s an hour.`;
+
+  // Remember the choices in this browser. Some browsers block this; that's fine.
   try {
-    for (const id of fields) localStorage.setItem(id, byId(id).value);
+    for (const key in choices) localStorage.setItem(key, choices[key]);
   } catch {}
 }
 
-// Set up the page, starting from the inputs used last time, if any.
-let saved = {};
+// Start from the choices made last time, if there are any.
 try {
-  for (const id of fields) saved[id] = localStorage.getItem(id);
+  const { game, table, bet, hours } = localStorage;
+  if (game in GAMES) choices.game = game;
+  if (table) choices.table = table;
+  if (bet >= 1 && bet <= 100000) choices.bet = Number(bet);
+  if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || 4));
 } catch {}
 
-const games = Object.entries(GAMES).map(([key, { name }]) => new Option(name, key));
-byId("game").replaceChildren(...games);
-if (saved.game in GAMES) byId("game").value = saved.game;
-showTables(saved.table);
-if (saved.bet) byId("bet").value = saved.bet;
-if (saved.hours) byId("hours").value = saved.hours;
+byId("game").replaceChildren(
+  ...Object.entries(GAMES).map(([key, { name }]) => new Option(name, key))
+);
+byId("bet").value = choices.bet;
 
-byId("game").addEventListener("input", () => showTables(byId("table").value));
-form.addEventListener("input", update);
-form.addEventListener("submit", (event) => event.preventDefault());
-drawCurve();
+// When something is tapped, typed or moved, record it and update the page.
+byId("game").addEventListener("input", (event) => {
+  choices.game = event.target.value;
+  update();
+});
+byId("bet").addEventListener("input", (event) => {
+  choices.bet = Number(event.target.value);
+  update();
+});
+byId("hours").addEventListener("input", (event) => {
+  choices.hours = Number(event.target.value);
+  update();
+});
+for (const chip of all("[data-bet]")) {
+  chip.addEventListener("click", () => {
+    choices.bet = Number(chip.dataset.bet);
+    byId("bet").value = choices.bet;
+    update();
+  });
+}
+for (const button of all("[data-table]")) {
+  button.addEventListener("click", () => {
+    choices.table = button.dataset.table;
+    update();
+  });
+}
+byId("inputs").addEventListener("submit", (event) => event.preventDefault());
+
 update();

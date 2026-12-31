@@ -1,61 +1,153 @@
+/* Change the app's colors here */
 :root {
-  color-scheme: dark;
-  --felt: #5c1028;
-  --felt-dark: #430a1c;
-  --ivory: #fff6e9;
-  --chip: #ffc9b8;
+  color-scheme: light;
+  --background: #e0cb96;
+  --text: #241b08;
+  --field: #f6edd4; /* behind things you type in or choose from */
+  --track: #c5ab69; /* the unfilled part of the slider */
+  --red: #c4283a;
+  --green: #0b7a52;
+  --black: #1c1a22;
+  --purple: #5b35b0;
 }
+
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
-  background: var(--felt);
-  color: var(--ivory);
-  font: 16px/1.5 Figtree, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  font: 500 16px/1.4 Gabarito, system-ui, sans-serif;
 }
-main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 20px 32px; }
+button, input { border: 0; background: none; color: inherit; font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
-h1 { margin: 0; font: 700 clamp(32px, 6vw, 52px)/1.05 Rokkitt, Georgia, serif; text-wrap: balance; }
-#summary { margin: 12px 0 24px; font-size: 18px; min-height: 3em; }
+/* Title, with the game menu inside it */
+h1 {
+  margin: 0 0 20px;
+  font-size: clamp(31px, 7.6vw, 54px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.game-picker { position: relative; display: inline-block; border-bottom: 0.07em solid; }
+.game-picker::after { /* the small arrow */
+  content: "";
+  display: inline-block;
+  margin-left: 0.2em;
+  vertical-align: 0.1em;
+  border: 0.18em solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+.game-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.game-picker:focus-within { outline: 3px solid var(--text); outline-offset: 4px; }
 
-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-label { flex: 1 1 130px; font-size: 14px; font-weight: 600; }
-input, select {
+/* One column on phones, two on wider screens */
+.columns { display: grid; gap: 26px 48px; }
+@media (min-width: 700px) { .columns { grid-template-columns: 1fr 1fr; } }
+
+form { display: grid; gap: 20px; align-content: start; }
+.question { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 17px; font-weight: 700; }
+output { font-size: 22px; font-weight: 800; }
+
+/* Bet: chips, then a box to type in */
+.bet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  background:
+    radial-gradient(circle, var(--chip) 0 52%, #fff 53% 56%, transparent 57%),
+    repeating-conic-gradient(from -11.25deg, #fff 0 22.5deg, var(--chip) 0 60deg);
+}
+.red { --chip: var(--red); }
+.green { --chip: var(--green); }
+.black { --chip: var(--black); }
+.purple { --chip: var(--purple); }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--background), 0 0 0 6px var(--text); }
+.bet-box {
+  flex: 1 1 76px; /* moves to its own line on very narrow phones */
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 19px;
+  font-weight: 800;
+}
+.bet-box:focus-within { outline: 3px solid var(--text); }
+#bet { width: 100%; padding: 0 0 0 2px; outline: 0; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
+#bet::-webkit-inner-spin-button { display: none; }
+
+/* Hours slider. Safari and Chrome need one set of names, Firefox another.
+   app.js sets --filled, from 0 to 1, as the slider moves. */
+#hours {
+  --stop: calc(17px + (100% - 34px) * var(--filled, 0));
+  --bar: linear-gradient(90deg, var(--text) var(--stop), var(--track) var(--stop));
   display: block;
   width: 100%;
-  height: 48px;
-  margin-top: 6px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--ivory);
-  color: var(--felt-dark);
-  color-scheme: light;
-  font: 600 18px Figtree, system-ui, sans-serif;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
-label.wide { flex-basis: 200px; }
-label[hidden] { display: none; }
-input:invalid { background: var(--chip); }
-:focus-visible { outline: 3px solid var(--chip); outline-offset: 3px; }
+#hours:focus-visible { outline-offset: -3px; }
+#hours::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--bar); }
+#hours::-moz-range-track { height: 10px; border-radius: 5px; background: var(--bar); }
+#hours::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border: 4px solid var(--background); border-radius: 50%; background: var(--text); }
+#hours::-moz-range-thumb { box-sizing: border-box; width: 34px; height: 34px; border: 4px solid var(--background); border-radius: 50%; background: var(--text); }
+.ticks { position: relative; height: 18px; font-size: 14px; }
+.ticks span { position: absolute; left: calc(17px + (100% - 34px) * (var(--hour) - 1) / 23); transform: translateX(-50%); }
 
-/* The bell curve, with its three markers and the break-even line */
-#chart { position: relative; height: clamp(180px, 32vw, 300px); margin-top: 32px; }
-svg { display: block; width: 100%; height: 100%; }
-#curve { fill: var(--ivory); }
-#chart i { position: absolute; bottom: 0; height: 40%; border-left: 2px solid var(--felt); }
-#break-even { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #d4405f; }
-#break-even span { position: absolute; top: 0; right: 8px; font-size: 14px; white-space: nowrap; }
+/* Table buttons */
+.tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--field); }
+.tables button { min-height: 48px; padding: 4px; border-radius: 10px; font-weight: 700; line-height: 1.15; }
+.tables small { display: block; font-size: 13px; font-weight: 500; }
+.tables button[aria-pressed="true"] { background: var(--text); color: var(--background); }
 
-/* Three columns spaced to match, so each figure sits under its marker */
-dl { display: grid; grid-template-columns: repeat(3, 1fr); width: 76%; margin: 14px auto 0; text-align: center; }
-dt { font-weight: 600; }
-dd { width: min-content; margin: 0 auto; font: 700 clamp(22px, 5vw, 44px)/1.1 Rokkitt, Georgia, serif; }
-small { font-size: 13px; }
+/* Results: chips stack up from the break-even line, or hang below it */
+#results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; align-content: start; text-align: center; }
 #results.waiting { opacity: 0.35; }
+#results p { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.15; }
+#results strong { display: block; width: min-content; margin: 3px auto 0; font-size: clamp(21px, 5.6vw, 30px); font-weight: 800; letter-spacing: -0.02em; }
+.stack { display: flex; align-items: center; gap: 1px; }
+.won { --chip: var(--green); flex-direction: column-reverse; padding-bottom: 2px; }
+.lost { --chip: var(--red); flex-direction: column; padding-top: 2px; }
+.break-even { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1; }
+.break-even::before, .break-even::after { content: ""; flex: 1; border-top: 2px solid; }
 
-footer { margin-top: 32px; font-size: 14px; max-width: 70ch; }
-
-@media (max-width: 480px) {
-  dl { width: 100%; }
-  label.wide { flex-basis: 100%; }
+/* A chip seen from the side. Three stripe patterns repeat, each nudged
+   sideways a little, so a stack looks hand-piled. */
+.stack i {
+  position: relative;
+  flex: none;
+  width: min(78px, 82%);
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 -2px #0003;
+  background: linear-gradient(90deg, var(--chip) 14%, #fff 0 24%, var(--chip) 0 45%, #fff 0 57%, var(--chip) 0 78%, #fff 0 87%, var(--chip) 0);
 }
+.stack i:nth-child(3n + 2) {
+  left: 2px;
+  background: linear-gradient(90deg, var(--chip) 5%, #fff 0 12%, var(--chip) 0 29%, #fff 0 41%, var(--chip) 0 62%, #fff 0 73%, var(--chip) 0 91%, #fff 0 96%, var(--chip) 0);
+}
+.stack i:nth-child(3n) {
+  left: -2px;
+  background: linear-gradient(90deg, var(--chip) 21%, #fff 0 32%, var(--chip) 0 53%, #fff 0 65%, var(--chip) 0 84%, #fff 0 91%, var(--chip) 0);
+}
+
+#summary { margin: 20px 0 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
+footer { margin-top: 8px; max-width: 66ch; font-size: 14px; }
