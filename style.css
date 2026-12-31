@@ -156,3 +156,7 @@ output { font-size: 22px; font-weight: 800; }
 
 #summary { margin: 20px 0 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
 footer { margin-top: 8px; max-width: 66ch; font-size: 14px; }
+footer p { margin: 0 0 14px; }
+.help { padding-top: 14px; border-top: 2px solid var(--track); font-size: 15px; }
+a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+a[href^="tel:"] { white-space: nowrap; }

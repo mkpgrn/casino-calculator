@@ -74,7 +74,7 @@ function update() {
   byId("summary").textContent =
     `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
   byId("assumptions").textContent =
-    `A rough estimate. Assumes the same bet every ${game.round} and ${game.betType}. ` +
+    `Assumes the same bet every ${game.round} and ${game.betType}. ` +
     `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge, a standard deviation of ` +
     `${game.standardDeviation.toFixed(2)} bets and ${game.tables[choices.table].roundsPerHour} ${game.round}s an hour.`;
 
