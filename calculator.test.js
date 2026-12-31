@@ -38,6 +38,12 @@ test("roulette's edge matches the wheel: 18 of 38 pockets win", () => {
   assertClose(GAMES.roulette.houseEdge, 20 / 38 - 18 / 38, 0.0001);
 });
 
+test("roulette's swing matches the wheel", () => {
+  // For a bet that wins or loses one unit, deviation = square root of (1 - edge squared).
+  const { houseEdge, standardDeviation } = GAMES.roulette;
+  assertClose(standardDeviation, Math.sqrt(1 - houseEdge ** 2), 0.005);
+});
+
 test("craps' edge matches the dice: the pass line wins 244 times in 495", () => {
   assertClose(GAMES.craps.houseEdge, 251 / 495 - 244 / 495, 0.0001);
 });

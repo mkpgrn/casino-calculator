@@ -26,7 +26,7 @@ Two forces set those numbers. The **house edge** is the casino's average cut of 
 
 | Game | Bet covered | House edge | Standard deviation, in bets |
 |---|---|---|---|
-| Blackjack | Basic strategy | 0.5%, varies with table rules | 1.15 |
+| Blackjack | Basic strategy | 0.5%, my estimate | 1.15 |
 | Craps | Pass line | 1.41% | 1.00 |
 | Baccarat | Banker | 1.06% | 0.93 |
 | Roulette | Even-money bets, double-zero wheel | 5.26% | 1.00 |
@@ -49,8 +49,11 @@ It's plain HTML, CSS and JavaScript, with nothing to install. To run it, downloa
 
 ## About the numbers
 
-These are estimates, not predictions. They assume you make the same bet every time. The odds come from [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/). Most of the table speeds are Jim Kilby's figures, [as cited there](https://wizardofodds.com/ask-the-wizard/136/); the full blackjack table and baccarat speeds are rougher.
+These are estimates, not predictions. They assume you make the same bet every time. I had the figures checked against these pages:
+
+- **Odds:** [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/), with two exceptions. Blackjack's 0.5% house edge is my own middle estimate: the page gives 0.28% for generous rules and near-perfect play, and 0.75% as an average that allows for mistakes. Roulette's standard deviation is calculated from the wheel.
+- **Table speeds:** Jim Kilby's *Casino Operations Management*, [as cited by Wizard of Odds](https://wizardofodds.com/ask-the-wizard/136/). Craps is converted from rolls to pass line bets. Baccarat is a single average from the odds page.
 
 ## Keep it fun
 
-If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text **1-800-MY-RESET (1-800-697-3738)** or visit the [National Council on Problem Gambling](https://www.ncpgambling.org/help-treatment/).
+If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text **1-800-MY-RESET (1-800-697-3738)** (standard text rates may apply), or [read about the helpline](https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/) from the National Council on Problem Gambling.

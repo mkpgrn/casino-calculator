@@ -8,6 +8,7 @@
 //
 // Sources:
 //   Edges and deviations: https://wizardofodds.com/gambling/house-edge/
+//   except where a comment below says otherwise.
 //   Pace by number of players: Jim Kilby's "Casino Operations Management",
 //   as cited at https://wizardofodds.com/ask-the-wizard/136/
 const GAMES = {
@@ -15,10 +16,12 @@ const GAMES = {
     name: "Blackjack",
     round: "hand",
     betType: "basic strategy",
-    houseEdge: 0.005, // varies with table rules
+    // Our own middle estimate. The source gives 0.28% for generous rules and
+    // near-perfect play, and 0.75% as an average that allows for mistakes.
+    houseEdge: 0.005,
     standardDeviation: 1.15,
     tables: {
-      full: { players: 7, roundsPerHour: 55 }, // rounded: sources say 52 to 56
+      full: { players: 7, roundsPerHour: 52 },
       typical: { players: 5, roundsPerHour: 70 },
       quiet: { players: 3, roundsPerHour: 105 },
     },
@@ -28,7 +31,9 @@ const GAMES = {
     round: "spin",
     betType: "even-money bets such as red or black, on a double-zero wheel",
     houseEdge: 2 / 38, // 5.26%: 18 pockets win, 20 lose, out of 38
-    standardDeviation: 1.0, // betting on single numbers would be about 5.76
+    // Our own calculation: 0.9986, rounded. The source gives none, because it
+    // depends on the bet. Betting on single numbers would be about 5.76.
+    standardDeviation: 1.0,
     tables: {
       full: { players: 6, roundsPerHour: 35 },
       typical: { players: 5, roundsPerHour: 48 },
@@ -55,7 +60,8 @@ const GAMES = {
     betType: "the Banker bet, with the usual 5% commission",
     houseEdge: 0.0106,
     standardDeviation: 0.93,
-    // An average. We found no figures by number of players.
+    // An average from the house edge page, which got it from an unnamed casino
+    // executive. Kilby's figures there don't cover baccarat.
     tables: { typical: { roundsPerHour: 72 } },
   },
 };
