@@ -162,5 +162,21 @@ function calculateSession({ game, bet, hours, table, zeros, odds }) {
   };
 }
 
+// The same math backwards: the biggest bet that gives a budget a 9 in 10 chance of
+// lasting. Doubling the bet doubles the money to bring, so finding what a $1 bet
+// needs tells us how many of those the budget covers.
+function betToAfford({ budget, ...choices }) {
+  const bet = budget / calculateSession({ ...choices, bet: 1 }).bring;
+
+  // Round down, so the answer never promises too much. Chips make $5 steps the
+  // realistic ones. Bets above $100 keep two leading digits, and bets too small for
+  // a $5 chip use whole dollars or cents. The extra 1% stops a bet that comes out
+  // at $24.97 from being shown as $20.
+  const roomy = bet * 1.01;
+  let step = Math.max(5, 10 ** (Math.floor(Math.log10(roomy)) - 1));
+  if (roomy < 5) step = roomy < 1 ? 0.01 : 1;
+  return Math.floor(roomy / step) * step;
+}
+
 // Lets the test file load this code. Browsers skip it.
-if (typeof module !== "undefined") module.exports = { GAMES, factsFor, calculateSession };
+if (typeof module !== "undefined") module.exports = { GAMES, factsFor, calculateSession, betToAfford };
