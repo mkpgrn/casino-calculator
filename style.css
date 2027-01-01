@@ -24,24 +24,32 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
+/* The body is the header's color because iPhones show it above the header, behind
+   the clock. main covers the rest of the page with the lighter color. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
-  background: var(--background);
+  background: var(--header);
   color: var(--text);
   font: 500 16px/1.4 Gabarito, system-ui, sans-serif;
 }
-main { max-width: 900px; margin: 0 auto; padding: 24px 20px 32px; }
+main {
+  flex: 1; /* reaches the bottom of tall screens */
+  padding: 24px max(20px, (100% - 860px) / 2) 32px; /* keeps the content at most 860px wide */
+  background: var(--background);
+}
 button, input { border: 0; background: none; color: inherit; font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
 /* The name and logo, in a band across the top */
-header { background: var(--header); }
 .brand {
   display: flex;
   align-items: center;
   gap: 0.5em;
-  max-width: 900px; /* the same as main, so the two line up */
+  max-width: 900px; /* 860px plus the padding, so it lines up with main */
   margin: 0 auto;
   padding: 10px 20px;
   font-size: clamp(19px, 6.1vw, 28.5px); /* smaller on phones, so the headline still stands out */
