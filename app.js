@@ -56,6 +56,7 @@ function showChoices(game) {
   for (const button of all("[data-odds]")) {
     button.setAttribute("aria-pressed", button.dataset.odds === choices.odds);
   }
+  byId("odds-345").hidden = choices.odds !== "3-4-5x"; // the one that needs explaining
 
   // Craps and baccarat have only one table option, so there is nothing to ask.
   byId("table-question").hidden = Object.keys(game.tables).length === 1;
