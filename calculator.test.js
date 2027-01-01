@@ -48,16 +48,63 @@ test("craps' edge matches the dice: the pass line wins 244 times in 495", () => 
   assertClose(GAMES.craps.houseEdge, 251 / 495 - 244 / 495, 0.0001);
 });
 
+// Plays out every way a craps round can end, with its chance and what it pays.
+// takes(point) is how many times the pass line bet goes behind the line.
+function crapsRound(takes) {
+  const ends = [
+    { chance: 8 / 36, pays: 1 }, // 7 or 11 on the first roll wins
+    { chance: 4 / 36, pays: -1 }, // 2, 3 or 12 loses
+  ];
+  // ways: how many of the 36 rolls make that point. Six of them make a 7.
+  const points = { 4: [3, 2 / 1], 5: [4, 3 / 2], 6: [5, 6 / 5], 8: [5, 6 / 5], 9: [4, 3 / 2], 10: [3, 2 / 1] };
+  let averageBet = 0;
+  for (const [point, [ways, oddsPay]] of Object.entries(points)) {
+    const wins = ways / (ways + 6);
+    ends.push({ chance: (ways / 36) * wins, pays: 1 + takes(point) * oddsPay });
+    ends.push({ chance: (ways / 36) * (1 - wins), pays: -1 - takes(point) });
+    averageBet += (ways / 36) * takes(point);
+  }
+  const average = ends.reduce((sum, { chance, pays }) => sum + chance * pays, 0);
+  const variance = ends.reduce((sum, { chance, pays }) => sum + chance * (pays - average) ** 2, 0);
+  return { edge: -average, standardDeviation: Math.sqrt(variance), averageBet };
+}
+
+test("craps odds match the dice: bigger swings, same expected loss", () => {
+  const takes = {
+    none: () => 0,
+    "1x": () => 1,
+    "2x": () => 2,
+    "3-4-5x": (point) => ({ 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 })[point],
+    "10x": () => 10,
+  };
+  assert.deepEqual(Object.keys(GAMES.craps.odds), Object.keys(takes));
+  for (const [odds, ours] of Object.entries(GAMES.craps.odds)) {
+    const exact = crapsRound(takes[odds]);
+    assertClose(GAMES.craps.houseEdge, exact.edge, 0.0001);
+    assertClose(ours.standardDeviation, exact.standardDeviation, 0.005);
+    assertClose(ours.averageBet, exact.averageBet, 0.0001);
+  }
+});
+
+test("taking odds widens a craps night without changing the typical one", () => {
+  const craps = (odds) => calculateSession({ ...night, game: "craps", odds });
+  assert.equal(craps("10x").p50, craps("none").p50);
+  assert.ok(craps("10x").p10 < craps("2x").p10 && craps("2x").p10 < craps("none").p10);
+  assert.ok(craps("10x").p90 > craps("2x").p90 && craps("2x").p90 > craps("none").p90);
+});
+
 test("baccarat's edge matches the cards: Banker wins pay 0.95", () => {
   // Chances for eight decks. The rest are ties, where no money moves.
   assertClose(GAMES.baccarat.houseEdge, 0.446247 - 0.458597 * 0.95, 0.0001);
 });
 
 test("every game gives a sensible result at every table", () => {
-  for (const [game, { tables }] of Object.entries(GAMES)) {
+  for (const [game, { tables, odds = { none: {} } }] of Object.entries(GAMES)) {
     for (const table of Object.keys(tables)) {
-      const { p10, p50, p90 } = calculateSession({ ...night, game, table });
-      assert.ok(p10 < p50 && p50 < p90, `${game}, ${table}`);
+      for (const taken of Object.keys(odds)) {
+        const { p10, p50, p90 } = calculateSession({ ...night, game, table, odds: taken });
+        assert.ok(p10 < p50 && p50 < p90, `${game}, ${table}, ${taken}`);
+      }
     }
   }
 });

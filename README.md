@@ -1,6 +1,6 @@
 # Casino session calculator
 
-This app helps casino visitors understand their expected wins and losses -- and the outlier scenarios -- based on the game they choose, how much they bet, how long they play and how busy the table is.
+This app helps casino visitors understand their expected wins and losses -- and the outlier scenarios -- based on the game they choose, how much they bet, how long they play and how busy the table is. For craps, it asks how much odds they take instead.
 
 **[Try it](https://mkpgrn.github.io/casino-calculator/)**
 
@@ -22,12 +22,14 @@ Pick a game, a bet, how long you'll play and how busy the table is. The app show
 - **Bad night:** 1 night in 10 is worse than this.
 - **Good night:** 1 night in 10 is better than this.
 
+For craps, the app asks how much odds you take instead of how busy the table is. Odds have no house edge, so they don't change the typical night. They only make the bad nights worse and the good nights better.
+
 Two forces set those numbers. The **house edge** is the casino's average cut of every bet, so the expected loss grows in step with how much you play. **Luck** spreads the results out, but more slowly: four times as many bets gives only twice the swing. The longer you play, the more the house edge matters.
 
 | Game | Bet covered | House edge | Standard deviation, in bets |
 |---|---|---|---|
 | Blackjack | Average play, including some mistakes | 0.75%, a casino's estimate | 1.15 |
-| Craps | Pass line | 1.41% | 1.00 |
+| Craps | Pass line, with or without odds | 1.41% on the pass line, none on odds | 1.00 with no odds, up to 10.81 with 10x |
 | Baccarat | Banker | 1.06% | 0.93 |
 | Roulette | Even-money bets, double-zero wheel | 5.26% | 1.00 |
 
@@ -51,8 +53,8 @@ It's plain HTML, CSS and JavaScript, with nothing to install. To run it, downloa
 
 These are estimates, not predictions. They assume you make the same bet every time. I had the figures checked against these pages:
 
-- **Odds:** [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/), except roulette's standard deviation, which is calculated from the wheel. Blackjack uses 0.75%, a casino's estimate for average players, mistakes included. Near-perfect play under generous rules is 0.28%.
-- **Table speeds:** Jim Kilby's *Casino Operations Management*, [as cited by Wizard of Odds](https://wizardofodds.com/ask-the-wizard/136/). Craps is converted from rolls to pass line bets. Baccarat is a single average from the odds page.
+- **Odds:** [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/), except roulette's standard deviation, which is calculated from the wheel, and the craps figures with odds, which are calculated from the dice. Blackjack uses 0.75%, a casino's estimate for average players, mistakes included. Near-perfect play under generous rules is 0.28%.
+- **Table speeds:** Jim Kilby's *Casino Operations Management*, [as cited by Wizard of Odds](https://wizardofodds.com/ask-the-wizard/136/). Craps assumes a typical table of 7 players, converted from rolls to pass line bets. Baccarat is a single average from the odds page.
 
 ## Keep it fun
 

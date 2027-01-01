@@ -5,6 +5,7 @@
 //   houseEdge          the share of every dollar bet that the casino keeps
 //   standardDeviation  how far one round swings, measured in bets
 //   tables             how many rounds you play per hour, by how full it is
+//   odds               craps only: the extra bet players can add, see below
 //
 // Sources:
 //   Edges and deviations: https://wizardofodds.com/gambling/house-edge/
@@ -44,16 +45,27 @@ const GAMES = {
   craps: {
     name: "Craps",
     round: "round",
-    betType: "the pass line only (one round takes about 3.4 rolls)",
-    houseEdge: 0.0141,
-    standardDeviation: 1.0,
-    // The source counts rolls: 102, 135 and 216 an hour. Only 29.6% of rolls
-    // start a new round, so these are those numbers times 0.296.
-    tables: {
-      full: { players: 11, roundsPerHour: 30 },
-      typical: { players: 7, roundsPerHour: 40 },
-      quiet: { players: 3, roundsPerHour: 64 },
+    betType: "the pass line",
+    houseEdge: 0.0141, // on the pass line bet
+    // "Odds" is an extra bet behind the pass line, made once a point is set. It
+    // pays exactly what it should, so it adds nothing to the expected loss. It
+    // only makes the swings bigger.
+    //   standardDeviation  for the pass line and odds together, in pass line bets
+    //   averageBet         the odds bet per round, in pass line bets. It counts
+    //                      the 1 round in 3 that ends before you can bet odds.
+    // These are our own calculations; calculator.test.js works them out from the
+    // dice. 3-4-5x means 3x on a 4 or 10, 4x on a 5 or 9 and 5x on a 6 or 8.
+    odds: {
+      none: { name: "None", standardDeviation: 1.0, averageBet: 0 },
+      "1x": { name: "1x", standardDeviation: 1.89, averageBet: 24 / 36 },
+      "2x": { name: "2x", standardDeviation: 2.86, averageBet: 48 / 36 },
+      "3-4-5x": { name: "3-4-5x", standardDeviation: 4.92, averageBet: 100 / 36 },
+      "10x": { name: "10x", standardDeviation: 10.81, averageBet: 240 / 36 },
     },
+    // Odds matter more here than how busy the table is, so the app asks about
+    // those and assumes a typical table of 7 players. The source counts 135 rolls
+    // an hour there, and 29.6% of rolls start a new round: 135 x 0.296 = 40.
+    tables: { typical: { roundsPerHour: 40 } },
   },
   baccarat: {
     name: "Baccarat",
@@ -71,12 +83,16 @@ const GAMES = {
 // below the middle, and 10% fall more than 1.2816 above it.
 const TEN_PERCENT_POINT = 1.2816;
 
-function calculateSession({ game, bet, hours, table }) {
-  const { houseEdge, standardDeviation, tables } = GAMES[game];
+function calculateSession({ game, bet, hours, table, odds }) {
+  const { houseEdge, tables } = GAMES[game];
+  // Craps swings depend on the odds taken. Other games have just one figure.
+  const oddsTaken = GAMES[game].odds?.[odds];
+  const { standardDeviation } = oddsTaken ?? GAMES[game];
 
   const rounds = hours * tables[table].roundsPerHour;
   const totalBet = rounds * bet;
-  const expectedLoss = totalBet * houseEdge;
+  const totalOdds = oddsTaken ? totalBet * oddsTaken.averageBet : 0;
+  const expectedLoss = totalBet * houseEdge; // nothing to add for odds
 
   // Luck partly cancels out, so the swing grows with the SQUARE ROOT of
   // rounds: four times as many gives only twice the swing.
@@ -85,6 +101,7 @@ function calculateSession({ game, bet, hours, table }) {
   return {
     rounds,
     totalBet,
+    totalOdds,
     expectedLoss,
     swing,
     // Results from the player's side: negative means money lost.

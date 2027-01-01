@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
 // What the player has chosen. Every tap or slide changes this, then calls update().
-const choices = { game: "blackjack", table: "typical", bet: 25, hours: 2 };
+const choices = { game: "blackjack", table: "typical", odds: "none", bet: 25, hours: 2 };
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -42,7 +42,7 @@ function drawStacks(results) {
 function showChoices(game) {
   byId("game").value = choices.game;
   byId("game-name").textContent = game.name.toLowerCase();
-  byId("round-name").textContent = game.round;
+  byId("bet-label").textContent = game.odds ? "Pass line bet" : `Bet per ${game.round}`;
 
   for (const chip of all("[data-bet]")) {
     chip.setAttribute("aria-pressed", Number(chip.dataset.bet) === choices.bet);
@@ -52,7 +52,12 @@ function showChoices(game) {
   byId("hours").style.setProperty("--filled", (choices.hours - 1) / 23);
   byId("hours-text").textContent = choices.hours + (choices.hours === 1 ? " hour" : " hours");
 
-  // Baccarat has only one table option, so there is nothing to ask.
+  byId("odds-question").hidden = !game.odds; // only craps has odds
+  for (const button of all("[data-odds]")) {
+    button.setAttribute("aria-pressed", button.dataset.odds === choices.odds);
+  }
+
+  // Craps and baccarat have only one table option, so there is nothing to ask.
   byId("table-question").hidden = Object.keys(game.tables).length === 1;
   for (const button of all("[data-table]")) {
     const table = game.tables[button.dataset.table];
@@ -79,12 +84,19 @@ function update() {
   byId("p90").textContent = winOrLose(result.p90);
   drawStacks([result.p10, result.p50, result.p90]);
 
-  byId("summary").textContent =
-    `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
+  const odds = game.odds?.[choices.odds];
+  const withOdds = result.totalOdds > 0;
+  let oddsNote = "";
+  if (odds) oddsNote = withOdds ? ` with ${odds.name} odds whenever there’s a point` : " without odds";
+
+  byId("summary").textContent = withOdds
+    ? `You’d bet $${wholeNumber(result.totalBet)} on the pass line, plus about ${about(result.totalOdds)} in odds, over ${wholeNumber(result.rounds)} ${game.round}s.`
+    : `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
   byId("assumptions").textContent =
-    `Assumes the same bet every ${game.round} and ${game.betType}. ` +
-    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge, a standard deviation of ` +
-    `${game.standardDeviation.toFixed(2)} bets and ${game.tables[choices.table].roundsPerHour} ${game.round}s an hour.`;
+    `Assumes the same bet every ${game.round} and ${game.betType}${oddsNote}. ` +
+    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge${withOdds ? " on the pass line and none on odds" : ""}, ` +
+    `a standard deviation of ${(odds ?? game).standardDeviation.toFixed(2)} bets ` +
+    `and ${game.tables[choices.table].roundsPerHour} ${game.round}s an hour.`;
 
   // Remember the choices in this browser. Some browsers block this; that's fine.
   try {
@@ -94,9 +106,10 @@ function update() {
 
 // Start from the choices made last time, if there are any.
 try {
-  const { game, table, bet, hours } = localStorage;
+  const { game, table, odds, bet, hours } = localStorage;
   if (game in GAMES) choices.game = game;
   if (table) choices.table = table;
+  if (odds in GAMES.craps.odds) choices.odds = odds;
   if (bet >= 1 && bet <= 100000) choices.bet = Number(bet);
   if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || choices.hours));
 } catch {}
@@ -129,6 +142,12 @@ for (const chip of all("[data-bet]")) {
 for (const button of all("[data-table]")) {
   button.addEventListener("click", () => {
     choices.table = button.dataset.table;
+    update();
+  });
+}
+for (const button of all("[data-odds]")) {
+  button.addEventListener("click", () => {
+    choices.odds = button.dataset.odds;
     update();
   });
 }

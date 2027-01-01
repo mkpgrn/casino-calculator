@@ -124,11 +124,12 @@ output { font-size: 22px; font-weight: 800; }
 .ticks { position: relative; height: 18px; font-size: 14px; }
 .ticks span { position: absolute; left: calc(17px + (100% - 34px) * (var(--hour) - 1) / 23); transform: translateX(-50%); }
 
-/* Table buttons */
-.tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--field); }
-.tables button { min-height: 48px; padding: 4px; border-radius: 10px; font-weight: 700; line-height: 1.15; }
-.tables small { display: block; font-size: 13px; font-weight: 500; }
-.tables button[aria-pressed="true"] { background: var(--text); color: var(--background); }
+/* Rows of buttons where you pick one: table size and craps odds */
+.options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--field); }
+.options button { min-height: 48px; padding: 4px 2px; white-space: nowrap; border-radius: 10px; font-weight: 700; line-height: 1.15; }
+.options small { display: block; font-size: 13px; font-weight: 500; }
+.options button[aria-pressed="true"] { background: var(--text); color: var(--background); }
+.hint { margin: 8px 0 0; font-size: 14px; }
 
 /* Results: chips stack up from the break-even line, or hang below it */
 #results { container-type: inline-size; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; align-content: start; text-align: center; }

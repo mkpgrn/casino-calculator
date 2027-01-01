@@ -36,7 +36,7 @@
     <div class="columns">
       <form id="inputs">
         <div>
-          <div class="question"><label for="bet">Bet per <span id="round-name">hand</span></label></div>
+          <div class="question"><label for="bet" id="bet-label">Bet per hand</label></div>
           <div class="bet-row">
             <button type="button" class="chip red" data-bet="5">$5</button>
             <button type="button" class="chip green" data-bet="25">$25</button>
@@ -56,11 +56,23 @@
 
         <div id="table-question">
           <div class="question" id="table-label">How busy is the table?</div>
-          <div class="tables" role="group" aria-labelledby="table-label">
+          <div class="options" role="group" aria-labelledby="table-label">
             <button type="button" data-table="quiet">Quiet<small></small></button>
             <button type="button" data-table="typical">Typical<small></small></button>
             <button type="button" data-table="full">Full<small></small></button>
           </div>
+        </div>
+
+        <div id="odds-question" hidden>
+          <div class="question" id="odds-label">How much odds do you take?</div>
+          <div class="options" role="group" aria-labelledby="odds-label" aria-describedby="odds-help">
+            <button type="button" data-odds="none">None</button>
+            <button type="button" data-odds="1x">1x</button>
+            <button type="button" data-odds="2x">2x</button>
+            <button type="button" data-odds="3-4-5x">3-4-5x</button>
+            <button type="button" data-odds="10x">10x</button>
+          </div>
+          <p class="hint" id="odds-help">Odds are an extra bet behind the pass line with no house edge. They don’t change what you’d expect to lose, but they make the swings bigger.</p>
         </div>
       </form>
 
