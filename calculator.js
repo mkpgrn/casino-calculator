@@ -5,6 +5,7 @@
 //   houseEdge          the share of every dollar bet that the casino keeps
 //   standardDeviation  how far one round swings, measured in bets
 //   tables             how many rounds you play per hour, by how full it is
+//   zeros              roulette only: the house edge, by how many green zeros there are
 //   odds               craps only: the extra bet players can add, see below
 //
 // Sources:
@@ -31,16 +32,21 @@ const GAMES = {
   roulette: {
     name: "Roulette",
     round: "spin",
-    betType: "even-money bets such as red or black, on a double-zero wheel",
-    houseEdge: 2 / 38, // 5.26%: 18 pockets win, 20 lose, out of 38
-    // Our own calculation: 0.9986, rounded. The source gives none, because it
-    // depends on the bet. Betting on single numbers would be about 5.76.
-    standardDeviation: 1.0,
-    tables: {
-      full: { players: 6, roundsPerHour: 35 },
-      typical: { players: 5, roundsPerHour: 48 },
-      quiet: { players: 3, roundsPerHour: 60 },
+    betType: "even-money bets such as red or black",
+    // A wheel has 36 numbers, 18 red and 18 black, plus the green zeros. Zeros
+    // make both colors lose, so each extra one adds to the house edge. Some
+    // single-zero tables return half your bet on a zero; we assume they don't.
+    zeros: {
+      one: { houseEdge: 1 / 37 }, // 2.70%
+      two: { houseEdge: 2 / 38 }, // 5.26%
+      three: { houseEdge: 3 / 39 }, // 7.69%
     },
+    // Our own calculation: 0.997 or more on every wheel, rounded. The source gives
+    // none, because it depends on the bet. Single numbers would be about 5.8.
+    standardDeviation: 1.0,
+    // Zeros matter more here than how busy the table is, so the app asks about
+    // those and assumes a typical table of 5 players.
+    tables: { typical: { roundsPerHour: 48 } },
   },
   craps: {
     name: "Craps",
@@ -56,11 +62,11 @@ const GAMES = {
     // These are our own calculations; calculator.test.js works them out from the
     // dice. 3-4-5x means 3x on a 4 or 10, 4x on a 5 or 9 and 5x on a 6 or 8.
     odds: {
-      none: { name: "None", standardDeviation: 1.0, averageBet: 0 },
-      "1x": { name: "1x", standardDeviation: 1.89, averageBet: 24 / 36 },
-      "2x": { name: "2x", standardDeviation: 2.86, averageBet: 48 / 36 },
-      "3-4-5x": { name: "3-4-5x", standardDeviation: 4.92, averageBet: 100 / 36 },
-      "10x": { name: "10x", standardDeviation: 10.81, averageBet: 240 / 36 },
+      none: { standardDeviation: 1.0, averageBet: 0 },
+      "1x": { standardDeviation: 1.89, averageBet: 24 / 36 },
+      "2x": { standardDeviation: 2.86, averageBet: 48 / 36 },
+      "3-4-5x": { standardDeviation: 4.92, averageBet: 100 / 36 },
+      "10x": { standardDeviation: 10.81, averageBet: 240 / 36 },
     },
     // Odds matter more here than how busy the table is, so the app asks about
     // those and assumes a typical table of 7 players. The source counts 135 rolls
@@ -83,15 +89,18 @@ const GAMES = {
 // below the middle, and 10% fall more than 1.2816 above it.
 const TEN_PERCENT_POINT = 1.2816;
 
-function calculateSession({ game, bet, hours, table, odds }) {
-  const { houseEdge, tables } = GAMES[game];
-  // Craps swings depend on the odds taken. Other games have just one figure.
-  const oddsTaken = GAMES[game].odds?.[odds];
-  const { standardDeviation } = oddsTaken ?? GAMES[game];
+// A game's facts, with the zeros (roulette) or odds (craps) the player chose.
+function factsFor({ game, zeros, odds }) {
+  const facts = GAMES[game];
+  return { averageBet: 0, ...facts, ...facts.zeros?.[zeros], ...facts.odds?.[odds] };
+}
+
+function calculateSession({ game, bet, hours, table, zeros, odds }) {
+  const { houseEdge, standardDeviation, averageBet, tables } = factsFor({ game, zeros, odds });
 
   const rounds = hours * tables[table].roundsPerHour;
   const totalBet = rounds * bet;
-  const totalOdds = oddsTaken ? totalBet * oddsTaken.averageBet : 0;
+  const totalOdds = totalBet * averageBet;
   const expectedLoss = totalBet * houseEdge; // nothing to add for odds
 
   // Luck partly cancels out, so the swing grows with the SQUARE ROOT of
@@ -112,4 +121,4 @@ function calculateSession({ game, bet, hours, table, odds }) {
 }
 
 // Lets the test file load this code. Browsers skip it.
-if (typeof module !== "undefined") module.exports = { GAMES, calculateSession };
+if (typeof module !== "undefined") module.exports = { GAMES, factsFor, calculateSession };

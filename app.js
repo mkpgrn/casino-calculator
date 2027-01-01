@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
 // What the player has chosen. Every tap or slide changes this, then calls update().
-const choices = { game: "blackjack", table: "typical", odds: "none", bet: 25, hours: 2 };
+const choices = { game: "blackjack", table: "typical", zeros: "two", odds: "none", bet: 25, hours: 2 };
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -52,13 +52,18 @@ function showChoices(game) {
   byId("hours").style.setProperty("--filled", (choices.hours - 1) / 23);
   byId("hours-text").textContent = choices.hours + (choices.hours === 1 ? " hour" : " hours");
 
+  byId("zeros-question").hidden = !game.zeros; // only roulette has zeros
+  for (const button of all("[data-zeros]")) {
+    button.setAttribute("aria-pressed", button.dataset.zeros === choices.zeros);
+  }
+
   byId("odds-question").hidden = !game.odds; // only craps has odds
   for (const button of all("[data-odds]")) {
     button.setAttribute("aria-pressed", button.dataset.odds === choices.odds);
   }
   byId("odds-345").hidden = choices.odds !== "3-4-5x"; // the one that needs explaining
 
-  // Craps and baccarat have only one table option, so there is nothing to ask.
+  // Only blackjack has a choice of tables.
   byId("table-question").hidden = Object.keys(game.tables).length === 1;
   for (const button of all("[data-table]")) {
     const table = game.tables[button.dataset.table];
@@ -69,7 +74,6 @@ function showChoices(game) {
 
 function update() {
   const game = GAMES[choices.game];
-  if (!(choices.table in game.tables)) choices.table = "typical";
   showChoices(game);
 
   const valid = byId("bet").checkValidity();
@@ -79,25 +83,27 @@ function update() {
     return;
   }
 
-  const result = calculateSession(choices);
+  const table = choices.table in game.tables ? choices.table : "typical";
+  const result = calculateSession({ ...choices, table });
   byId("p10").textContent = winOrLose(result.p10);
   byId("p50").textContent = winOrLose(result.p50);
   byId("p90").textContent = winOrLose(result.p90);
   drawStacks([result.p10, result.p50, result.p90]);
 
-  const odds = game.odds?.[choices.odds];
+  const facts = factsFor(choices);
   const withOdds = result.totalOdds > 0;
-  let oddsNote = "";
-  if (odds) oddsNote = withOdds ? ` with ${odds.name} odds whenever there’s a point` : " without odds";
+  let note = "";
+  if (game.zeros) note = ` on a wheel with ${choices.zeros} green ${choices.zeros === "one" ? "zero" : "zeros"}`;
+  if (game.odds) note = withOdds ? ` with ${choices.odds} odds whenever there’s a point` : " without odds";
 
   byId("summary").textContent = withOdds
     ? `You’d bet $${wholeNumber(result.totalBet)} on the pass line, plus about ${about(result.totalOdds)} in odds, over ${wholeNumber(result.rounds)} ${game.round}s.`
     : `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
   byId("assumptions").textContent =
-    `Assumes the same bet every ${game.round} and ${game.betType}${oddsNote}. ` +
-    `Uses a ${Number((game.houseEdge * 100).toFixed(2))}% house edge${withOdds ? " on the pass line and none on odds" : ""}, ` +
-    `a standard deviation of ${(odds ?? game).standardDeviation.toFixed(2)} bets ` +
-    `and ${game.tables[choices.table].roundsPerHour} ${game.round}s an hour.`;
+    `Assumes the same bet every ${game.round} and ${game.betType}${note}. ` +
+    `Uses a ${Number((facts.houseEdge * 100).toFixed(2))}% house edge${withOdds ? " on the pass line and none on odds" : ""}, ` +
+    `a standard deviation of ${facts.standardDeviation.toFixed(2)} bets ` +
+    `and ${game.tables[table].roundsPerHour} ${game.round}s an hour.`;
 
   // Remember the choices in this browser. Some browsers block this; that's fine.
   try {
@@ -107,9 +113,10 @@ function update() {
 
 // Start from the choices made last time, if there are any.
 try {
-  const { game, table, odds, bet, hours } = localStorage;
+  const { game, table, zeros, odds, bet, hours } = localStorage;
   if (game in GAMES) choices.game = game;
   if (table) choices.table = table;
+  if (zeros in GAMES.roulette.zeros) choices.zeros = zeros;
   if (odds in GAMES.craps.odds) choices.odds = odds;
   if (bet >= 1 && bet <= 100000) choices.bet = Number(bet);
   if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || choices.hours));
@@ -143,6 +150,12 @@ for (const chip of all("[data-bet]")) {
 for (const button of all("[data-table]")) {
   button.addEventListener("click", () => {
     choices.table = button.dataset.table;
+    update();
+  });
+}
+for (const button of all("[data-zeros]")) {
+  button.addEventListener("click", () => {
+    choices.zeros = button.dataset.zeros;
     update();
   });
 }

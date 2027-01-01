@@ -34,14 +34,26 @@ test("the emptier the table, the more you play and the more it costs", () => {
 
 // These odds can be worked out exactly, so check our figures against the math.
 // For a bet that wins or loses one unit, the edge is (chance of losing - winning).
-test("roulette's edge matches the wheel: 18 of 38 pockets win", () => {
-  assertClose(GAMES.roulette.houseEdge, 20 / 38 - 18 / 38, 0.0001);
+const greenPockets = { one: 1, two: 2, three: 3 };
+
+test("roulette's edge matches the wheel: 18 pockets win, 18 and the zeros lose", () => {
+  for (const [zeros, { houseEdge }] of Object.entries(GAMES.roulette.zeros)) {
+    const green = greenPockets[zeros];
+    assertClose(houseEdge, (18 + green) / (36 + green) - 18 / (36 + green), 0.0001);
+  }
+});
+
+test("every extra zero makes a roulette night cost more", () => {
+  const lossWith = (zeros) => calculateSession({ ...night, game: "roulette", zeros }).expectedLoss;
+  assert.ok(lossWith("one") < lossWith("two") && lossWith("two") < lossWith("three"));
+  assertClose(lossWith("two"), 1010.53, 0.01); // 192 spins x $100 x 2/38
 });
 
 test("roulette's swing matches the wheel", () => {
   // For a bet that wins or loses one unit, deviation = square root of (1 - edge squared).
-  const { houseEdge, standardDeviation } = GAMES.roulette;
-  assertClose(standardDeviation, Math.sqrt(1 - houseEdge ** 2), 0.005);
+  for (const { houseEdge } of Object.values(GAMES.roulette.zeros)) {
+    assertClose(GAMES.roulette.standardDeviation, Math.sqrt(1 - houseEdge ** 2), 0.005);
+  }
 });
 
 test("craps' edge matches the dice: the pass line wins 244 times in 495", () => {
@@ -99,11 +111,13 @@ test("baccarat's edge matches the cards: Banker wins pay 0.95", () => {
 });
 
 test("every game gives a sensible result at every table", () => {
-  for (const [game, { tables, odds = { none: {} } }] of Object.entries(GAMES)) {
+  for (const [game, { tables, zeros = { two: {} }, odds = { none: {} } }] of Object.entries(GAMES)) {
     for (const table of Object.keys(tables)) {
-      for (const taken of Object.keys(odds)) {
-        const { p10, p50, p90 } = calculateSession({ ...night, game, table, odds: taken });
-        assert.ok(p10 < p50 && p50 < p90, `${game}, ${table}, ${taken}`);
+      for (const green of Object.keys(zeros)) {
+        for (const taken of Object.keys(odds)) {
+          const { p10, p50, p90 } = calculateSession({ ...night, game, table, zeros: green, odds: taken });
+          assert.ok(p10 < p50 && p50 < p90, `${game}, ${table}, ${green}, ${taken}`);
+        }
       }
     }
   }
