@@ -184,8 +184,7 @@ output { font-size: 22px; font-weight: 800; }
 }
 
 #summary { margin: 20px 0 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
-/* 61.6ch here is as wide as the footer, which has smaller text */
-#bring { max-width: 61.6ch; margin: 14px 0 20px; padding: 12px 14px; border-radius: 14px; background: var(--field); font-size: 15px; }
+#bring { margin: 24px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--field); font-size: 15px; }
 #bring p { margin: 0; }
 #bring strong { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 footer { margin-top: 8px; max-width: 66ch; font-size: 14px; }
