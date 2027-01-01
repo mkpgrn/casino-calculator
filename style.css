@@ -40,16 +40,16 @@ header { background: var(--header); }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5em;
   max-width: 900px; /* the same as main, so the two line up */
   margin: 0 auto;
   padding: 10px 20px;
-  font-size: 19px;
+  font-size: clamp(19px, 6.1vw, 28.5px); /* smaller on phones, so the headline still stands out */
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.015em;
 }
-.brand svg { flex: none; width: 36px; height: 36px; }
+.brand svg { flex: none; width: 1.9em; height: 1.9em; } /* grows with the name */
 
 /* Title, with the game menu inside it */
 h1 {

@@ -2,8 +2,8 @@
   <rect width="48" height="48" rx="10.5" fill="#e0cb96"/>
   <!-- The header logo with two thicker chips in each stack, so it stays clear in a browser tab -->
   <g transform="translate(4 4)">
-    <g fill="#0b7a52"><rect x="21.25" y="1.9" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M24.45 1.9h3.4v7h-3.4zM32.15 1.9h3.4v7h-3.4z"/><rect x="21.25" y="10.1" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M24.45 10.1h3.4v7h-3.4zM32.15 10.1h3.4v7h-3.4z"/></g>
+    <g fill="#0b7a52"><rect x="1.25" y="1.9" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M4.45 1.9h3.4v7h-3.4zM12.15 1.9h3.4v7h-3.4z"/><rect x="1.25" y="10.1" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M4.45 10.1h3.4v7h-3.4zM12.15 10.1h3.4v7h-3.4z"/></g>
     <rect y="18.3" width="40" height="3.4" rx="1.7" fill="#241b08"/>
-    <g fill="#c4283a"><rect x="1.25" y="22.9" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M4.45 22.9h3.4v7h-3.4zM12.15 22.9h3.4v7h-3.4z"/><rect x="1.25" y="31.1" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M4.45 31.1h3.4v7h-3.4zM12.15 31.1h3.4v7h-3.4z"/></g>
+    <g fill="#c4283a"><rect x="21.25" y="22.9" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M24.45 22.9h3.4v7h-3.4zM32.15 22.9h3.4v7h-3.4z"/><rect x="21.25" y="31.1" width="17.5" height="7" rx="2.2"/><path fill="#fff" d="M24.45 31.1h3.4v7h-3.4zM32.15 31.1h3.4v7h-3.4z"/></g>
   </g>
 </svg>
