@@ -52,6 +52,7 @@ It's plain HTML, CSS and JavaScript, with nothing to install. To run it, downloa
 | `index.html` | What's on the page |
 | `style.css` | How it looks |
 | `app.js` | Connects the page to the math |
+| `fonts/` | The Gabarito font and its license |
 
 ## About the numbers
 

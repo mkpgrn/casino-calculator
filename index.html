@@ -25,7 +25,6 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Good/Bad Night"> <!-- the full name gets cut off under an iPhone icon -->
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -122,11 +121,15 @@
           <p><strong>These are estimates, not predictions.</strong> About one night in 10 is worse than the bad night, and about one in 10 is better than the good one. <span id="assumptions"></span></p>
           <!-- Helpline details checked December 2026 on the page linked below -->
           <p class="help"><strong>Keep it fun.</strong> Only bet what you’re happy to pay for a night out. If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text <a href="tel:+18006973738">1-800-MY-RESET (1-800-697-3738)</a> (standard text rates may apply), or <a href="https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/" target="_blank" rel="noopener">read about the helpline</a> from the National Council on Problem Gambling.</p>
+          <!-- If you add anything that collects data or loads from another site, update this note -->
+          <p><strong>Privacy.</strong> This site doesn’t use cookies. Your last choices are saved only in your own browser. Visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a>, which shows things like the country, browser and referring site. Cloudflare says it doesn’t store your IP address. GitHub, which hosts the site, <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">logs IP addresses for security</a>.</p>
         </footer>
       </div>
     </div>
   </main>
   <script src="calculator.js"></script>
   <script src="app.js"></script>
+  <!-- Counts visits, without cookies. The token is public; it only says which site this is. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b68879458f564014b48b7d43b3c173e3"}'></script>
 </body>
 </html>
