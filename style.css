@@ -12,6 +12,15 @@
   --purple: #5b35b0;
 }
 
+/* The font is hosted here, not loaded from Google, so visitors' IP addresses
+   aren't sent there. One file covers every weight we use. */
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("fonts/gabarito.woff2") format("woff2");
+}
+
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
