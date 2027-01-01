@@ -4,7 +4,7 @@ This casino session calculator helps visitors understand their expected wins and
 
 **[Try it](https://goodnightbadnight.com/)**
 
-<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night" width="375">
+<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night. Below, it suggests bringing about $580 for a 9 in 10 chance of lasting the full 2 hours" width="375">
 
 ## Why I built it
 
