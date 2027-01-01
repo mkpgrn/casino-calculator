@@ -11,20 +11,28 @@ const choices = { game: "blackjack", table: "typical", bet: 25, hours: 2 };
 function about(amount) {
   const rounded = Number(Math.abs(amount).toPrecision(2));
   if (rounded >= 1000000) return `$${rounded / 1000000}M`;
+  if (rounded < 10) return "$" + rounded.toFixed(2); // small amounts show cents
   return "$" + rounded.toLocaleString("en-US");
 }
 
 const winOrLose = (amount) => (amount < 0 ? "Lose " : "Win ") + about(amount);
 const wholeNumber = (number) => Math.round(number).toLocaleString("en-US");
 
-// The biggest of the three results gets this many chips. The others are drawn
-// to the same scale, with at least one chip each.
-const TALLEST_STACK = 8;
+// How many chips to draw for the biggest of the three results. More money means
+// a taller stack, but amounts run from $20 to millions, so the height can't grow
+// dollar for dollar. Instead, each time the money doubles, the stack gains about
+// one and a half chips.
+function tallestStack(amount) {
+  const chips = Math.round(5 * Math.log10(amount) - 7);
+  return Math.min(18, Math.max(2, chips));
+}
 
 function drawStacks(results) {
   const biggest = Math.max(...results.map(Math.abs));
+  const tallest = tallestStack(biggest);
+  // The other two are drawn in proportion to the biggest, with at least one chip.
   const chips = (amount) =>
-    amount > 0 ? Math.max(1, Math.round((amount / biggest) * TALLEST_STACK)) : 0;
+    amount > 0 ? Math.max(1, Math.round((amount / biggest) * tallest)) : 0;
 
   all(".won").forEach((stack, i) => (stack.innerHTML = "<i></i>".repeat(chips(results[i]))));
   all(".lost").forEach((stack, i) => (stack.innerHTML = "<i></i>".repeat(chips(-results[i]))));
