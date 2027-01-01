@@ -4,7 +4,7 @@ This app helps casino visitors understand their expected wins and losses -- and 
 
 **[Try it](https://mkpgrn.github.io/casino-calculator/)**
 
-<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $450 on a bad night, lose $18 on a typical night, win $420 on a good night" width="375">
+<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night" width="375">
 
 ## Why I built it
 
@@ -26,7 +26,7 @@ Two forces set those numbers. The **house edge** is the casino's average cut of 
 
 | Game | Bet covered | House edge | Standard deviation, in bets |
 |---|---|---|---|
-| Blackjack | Basic strategy | 0.5%, my estimate | 1.15 |
+| Blackjack | Average play, including some mistakes | 0.75%, a casino's estimate | 1.15 |
 | Craps | Pass line | 1.41% | 1.00 |
 | Baccarat | Banker | 1.06% | 0.93 |
 | Roulette | Even-money bets, double-zero wheel | 5.26% | 1.00 |
@@ -51,7 +51,7 @@ It's plain HTML, CSS and JavaScript, with nothing to install. To run it, downloa
 
 These are estimates, not predictions. They assume you make the same bet every time. I had the figures checked against these pages:
 
-- **Odds:** [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/), with two exceptions. Blackjack's 0.5% house edge is my own middle estimate: the page gives 0.28% for generous rules and near-perfect play, and 0.75% as an average that allows for mistakes. Roulette's standard deviation is calculated from the wheel.
+- **Odds:** [Wizard of Odds](https://wizardofodds.com/gambling/house-edge/), except roulette's standard deviation, which is calculated from the wheel. Blackjack uses 0.75%, a casino's estimate for average players, mistakes included. Near-perfect play under generous rules is 0.28%.
 - **Table speeds:** Jim Kilby's *Casino Operations Management*, [as cited by Wizard of Odds](https://wizardofodds.com/ask-the-wizard/136/). Craps is converted from rolls to pass line bets. Baccarat is a single average from the odds page.
 
 ## Keep it fun

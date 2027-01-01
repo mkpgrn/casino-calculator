@@ -15,10 +15,11 @@ const GAMES = {
   blackjack: {
     name: "Blackjack",
     round: "hand",
-    betType: "basic strategy",
-    // Our own middle estimate. The source gives 0.28% for generous rules and
-    // near-perfect play, and 0.75% as an average that allows for mistakes.
-    houseEdge: 0.005,
+    betType: "average play, including some mistakes",
+    // A casino's estimate for average players, mistakes included, from the
+    // "Hands per Hour and Average House Edge" table on the house edge page.
+    // Near-perfect play under generous rules is 0.28%.
+    houseEdge: 0.0075,
     standardDeviation: 1.15,
     tables: {
       full: { players: 7, roundsPerHour: 52 },
