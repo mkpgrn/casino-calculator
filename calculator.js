@@ -92,6 +92,41 @@ const GAMES = {
 // even for one hour, each "1 night in 10" is really between 8% and 12%.
 const TEN_PERCENT_POINT = 1.2816;
 
+// The chance that a result on a bell curve lands below a point, which is given in
+// standard deviations from the middle. JavaScript has no built-in for this, so it
+// uses a well-known approximation (Abramowitz and Stegun, formula 26.2.17).
+function chanceBelow(point) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(point));
+  const tail =
+    (Math.exp((-point * point) / 2) / Math.sqrt(2 * Math.PI)) *
+    t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return point < 0 ? tail : 1 - tail;
+}
+
+// The chance of being down by this much at ANY moment of the night, not just at
+// the end. This is the standard formula for a random walk with a steady drift.
+function chanceOfRunningOut(money, expectedLoss, swing) {
+  return (
+    chanceBelow((expectedLoss - money) / swing) +
+    Math.exp((2 * expectedLoss * money) / swing ** 2) * chanceBelow((-expectedLoss - money) / swing)
+  );
+}
+
+// How much to bring so that it lasts the whole night 9 times in 10. It's more than
+// the bad night's loss, because some nights dip lower and then recover.
+// There's no formula for the answer, so it closes in on it: try the middle of a
+// range, keep the half the answer is in, and repeat.
+function moneyToLast(expectedLoss, swing) {
+  let tooLittle = 0;
+  let enough = expectedLoss + 5 * swing;
+  for (let i = 0; i < 40; i++) {
+    const middle = (tooLittle + enough) / 2;
+    if (chanceOfRunningOut(middle, expectedLoss, swing) > 0.1) tooLittle = middle;
+    else enough = middle;
+  }
+  return enough;
+}
+
 // A game's facts, with the zeros (roulette) or odds (craps) the player chose.
 function factsFor({ game, zeros, odds }) {
   const facts = GAMES[game];
@@ -123,6 +158,7 @@ function calculateSession({ game, bet, hours, table, zeros, odds }) {
     // look free.
     p50: -expectedLoss,
     p90: -expectedLoss + TEN_PERCENT_POINT * swing,
+    bring: moneyToLast(expectedLoss, swing),
   };
 }
 

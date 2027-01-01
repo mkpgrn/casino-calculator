@@ -78,6 +78,7 @@ function update() {
 
   const valid = byId("bet").checkValidity();
   byId("results").classList.toggle("waiting", !valid);
+  byId("bring").hidden = !valid;
   if (!valid) {
     byId("summary").textContent = "Enter a bet of $1 to $100,000.";
     return;
@@ -99,6 +100,9 @@ function update() {
   byId("summary").textContent = withOdds
     ? `You’d bet $${wholeNumber(result.totalBet)} on the pass line, plus about ${about(result.totalOdds)} in odds, over ${wholeNumber(result.rounds)} ${game.round}s.`
     : `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
+  byId("bring-text").textContent =
+    `Bring about ${about(result.bring)} for a 9 in 10 chance of lasting ` +
+    `the full ${choices.hours === 1 ? "hour" : `${choices.hours} hours`}.`;
   byId("assumptions").textContent =
     `Assumes the same bet every ${game.round} and ${game.betType}${note}. ` +
     `Uses a ${Number((facts.houseEdge * 100).toFixed(2))}% house edge${withOdds ? " on the pass line and none on odds" : ""}, ` +
