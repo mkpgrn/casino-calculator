@@ -1,8 +1,8 @@
-# Casino session calculator
+# Good Night Bad Night
 
-This app helps casino visitors understand their expected wins and losses -- and the outlier scenarios -- based on the game they choose, how much they bet, how long they play and how busy the table is. Instead of the last one, craps asks how much odds they take and roulette asks how many green zeros are on the wheel.
+This casino session calculator helps visitors understand their expected wins and losses -- and the outlier scenarios -- based on the game they choose, how much they bet, how long they play and how busy the table is. Instead of the last one, craps asks how much odds they take and roulette asks how many green zeros are on the wheel.
 
-**[Try it](https://mkpgrn.github.io/casino-calculator/)**
+**[Try it](https://goodnightbadnight.com/)**
 
 <img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night" width="375">
 
