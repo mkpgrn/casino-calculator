@@ -220,10 +220,4 @@ for (const button of all("[data-odds]")) {
 byId("inputs").addEventListener("submit", (event) => event.preventDefault());
 window.addEventListener("hashchange", update); // a tab was tapped, or the back button
 
-// Notes when the header scrolls out of view, so style.css can change the color that
-// iPhones show behind the clock.
-new IntersectionObserver(([header]) => {
-  document.body.classList.toggle("scrolled", !header.isIntersecting);
-}).observe(document.querySelector("header"));
-
 update();

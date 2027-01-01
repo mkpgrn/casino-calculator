@@ -24,9 +24,8 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
-/* iPhones use the body's color behind the clock, so it matches whatever is at the
-   top of the screen: the header, or the page once the header has scrolled away
-   (app.js adds "scrolled"). main covers the rest of the page with the lighter color. */
+/* The body is the header's color because iPhones show it above the header, behind
+   the clock. main covers the rest of the page with the lighter color. */
 body {
   display: flex;
   flex-direction: column;
@@ -36,7 +35,6 @@ body {
   color: var(--text);
   font: 500 16px/1.4 Gabarito, system-ui, sans-serif;
 }
-body.scrolled { background: var(--background); }
 main {
   flex: 1; /* reaches the bottom of tall screens */
   padding: 24px max(20px, (100% - 860px) / 2) 32px; /* keeps the content at most 860px wide */
