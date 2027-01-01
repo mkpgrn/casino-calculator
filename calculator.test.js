@@ -211,8 +211,17 @@ test("the bet a budget affords is the bring math backwards", () => {
   const twoHours = { game: "blackjack", hours: 2, table: "typical" };
   const { bring } = calculateSession({ ...twoHours, bet: 25 }); // about $580
   assert.equal(betToAfford({ ...twoHours, budget: bring }), 25);
-  assert.equal(betToAfford({ ...twoHours, budget: 580 }), 25); // $24.97 isn't cut to $24
-  assert.equal(betToAfford({ ...twoHours, budget: 200 }), 8); // $8.61 is cut to $8
+  assert.equal(betToAfford({ ...twoHours, budget: 580 }), 25); // $24.97 isn't cut to $20
+  assert.equal(betToAfford({ ...twoHours, budget: 500 }), 20); // $21.53 is cut to $20
+});
+
+test("suggested bets are ones you can make with $5 chips, unless they're under $5", () => {
+  for (const game of Object.keys(GAMES)) {
+    for (let budget = 20; budget <= 100000; budget = Math.round(budget * 1.1)) {
+      const bet = betToAfford({ game, budget, hours: 2, table: "typical", zeros: "two", odds: "none" });
+      assert.ok(bet > 0 && (bet < 5 || bet % 5 === 0), `${game}, $${budget}: $${bet}`);
+    }
+  }
 });
 
 test("a budget lasts about 9 nights in 10, or more, at the bet it affords", () => {

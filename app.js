@@ -106,13 +106,10 @@ function update() {
   const table = choices.table in game.tables ? choices.table : "typical";
   const bet = onBudget ? betToAfford({ ...choices, table }) : choices.bet;
   const result = calculateSession({ ...choices, table, bet });
-  const budget = "$" + wholeNumber(choices.budget);
-  // With a fixed budget, about 1 night in 10 loses all of it, so that's the bad night.
-  const badNight = onBudget ? -choices.budget : result.p10;
-  byId("p10").textContent = onBudget ? `Lose ${budget}` : winOrLose(badNight);
+  byId("p10").textContent = winOrLose(result.p10);
   byId("p50").textContent = winOrLose(result.p50);
   byId("p90").textContent = winOrLose(result.p90);
-  drawStacks([badNight, result.p50, result.p90]);
+  drawStacks([result.p10, result.p50, result.p90]);
 
   const facts = factsFor(choices);
   const withOdds = result.totalOdds > 0;
@@ -132,7 +129,9 @@ function update() {
   byId("afford-bet").textContent =
     `Bet up to ${betText} ` +
     (game.odds ? `on the pass line${withOdds ? `, plus ${choices.odds} odds` : ""}` : `a ${game.round}`);
-  let advice = `That gives your ${budget} a 9 in 10 chance of lasting ${wholeNight}.`;
+  let advice =
+    `That gives your $${wholeNumber(choices.budget)} at least a 9 in 10 chance of lasting ${wholeNight}. ` +
+    "If it doesn’t last, you’ll have lost all of it.";
   if (bet < 5) {
     advice += " Few casino tables take bets that small.";
     if (choices.hours > 1) advice += " If you play for less time, you can bet more.";

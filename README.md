@@ -34,11 +34,11 @@ It also suggests **how much to bring** for a 9 in 10 chance of lasting the whole
 
 ### What can I afford?
 
-This page starts from the other end. Instead of a bet, you enter how much you're happy to lose, and it gives you **the biggest bet** with a 9 in 10 chance of lasting the whole time. It's the "how much to bring" math run backwards, rounded down so it doesn't promise too much.
+This page starts from the other end. Instead of a bet, you enter how much you're happy to lose, and it gives you **the biggest bet** with at least a 9 in 10 chance of lasting the whole time. It's the "how much to bring" math run backwards, rounded down to a multiple of $5 so it's a bet you can make with chips.
 
-The three results look the same, with one difference. Here the bad night means losing your whole budget, because that's what happens on about 1 night in 10.
+The three results then show how a night could go at that bet.
 
-<img src="screenshot-budget.png" alt="The budget page for two hours of blackjack with $500 to lose: bet up to $21 a hand. A bad night loses all $500, a typical night loses $22 and a good night wins $340" width="375">
+<img src="screenshot-budget.png" alt="The budget page for two hours of blackjack with $500 to lose: bet up to $20 a hand. A bad night loses $370, a typical night loses $21 and a good night wins $330" width="375">
 
 ### Where the numbers come from
 
