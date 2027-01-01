@@ -51,6 +51,28 @@ header { background: var(--header); }
 }
 .brand svg { flex: none; width: 1.9em; height: 1.9em; } /* grows with the name */
 
+/* The two pages, as tabs. The open one is the same color as the page below it. */
+nav { display: flex; gap: 4px; max-width: 900px; margin: 0 auto; padding: 0 20px; }
+nav a {
+  flex: 1; /* share the full width on phones */
+  padding: 12px 2px;
+  border-radius: 12px 12px 0 0;
+  font-size: clamp(15px, 4.3vw, 16px); /* stays on one line on small phones */
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.15;
+}
+nav a[aria-current="page"] { background: var(--background); }
+nav a:not([aria-current="page"]):hover { text-decoration: underline; }
+nav a:focus-visible { outline-offset: -4px; }
+@media (min-width: 780px) {
+  /* Room for the tabs beside the name */
+  header { display: flex; justify-content: space-between; max-width: none; padding: 0 max(0px, (100% - 900px) / 2); }
+  .brand, nav { margin: 0; }
+  nav { align-items: end; }
+  nav a { flex: none; padding: 12px 18px; }
+}
+
 /* Title, with the game menu inside it */
 h1 {
   margin: 0 0 20px;
@@ -60,6 +82,7 @@ h1 {
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
+.nowrap { white-space: nowrap; } /* keeps the question mark next to the game */
 .game-picker {
   position: relative;
   display: inline-block;
@@ -94,7 +117,7 @@ form { display: grid; gap: 20px; align-content: start; }
 .question { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 17px; font-weight: 700; }
 output { font-size: 22px; font-weight: 800; }
 
-/* Bet: chips, then a box to type in */
+/* Bet: chips, then a box to type in. The budget is the same, with bills. */
 .bet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chip {
   flex: none;
@@ -114,6 +137,21 @@ output { font-size: 22px; font-weight: 800; }
 .black { --chip: var(--black); }
 .purple { --chip: var(--purple); }
 .chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--background), 0 0 0 5px var(--text); }
+.bill {
+  flex: none;
+  width: 66px;
+  height: 48px;
+  padding: 0;
+  border: 4px solid var(--green);
+  border-radius: 6px;
+  outline-offset: 5px;
+  background: var(--green);
+  box-shadow: inset 0 0 0 1.5px #fff;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+.bill[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 2px var(--background), 0 0 0 5px var(--text); }
 .bet-box {
   flex: 1 1 76px; /* moves to its own line on very narrow phones */
   display: flex;
@@ -126,8 +164,8 @@ output { font-size: 22px; font-weight: 800; }
   font-weight: 800;
 }
 .bet-box:focus-within { outline: 3px solid var(--text); }
-#bet { width: 100%; padding: 0 0 0 2px; outline: 0; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
-#bet::-webkit-inner-spin-button { display: none; }
+#bet, #budget-amount { width: 100%; padding: 0 0 0 2px; outline: 0; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
+#bet::-webkit-inner-spin-button, #budget-amount::-webkit-inner-spin-button { display: none; }
 
 /* Hours slider. Safari and Chrome need one set of names, Firefox another.
    app.js sets --filled, from 0 to 1, as the slider moves. */
@@ -196,9 +234,13 @@ output { font-size: 22px; font-weight: 800; }
 }
 
 #summary { margin: 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
-#bring { margin: 24px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--field); font-size: 15px; }
-#bring p { margin: 0; }
-#bring strong { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+/* The boxes that answer "how much should I bring?" and "how much can I bet?" */
+.answer { padding: 12px 14px; border-radius: 14px; background: var(--field); font-size: 15px; }
+.answer p { margin: 0; text-wrap: pretty; }
+.answer strong { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+#bring { margin-top: 24px; }
+#afford { margin-bottom: 24px; }
+#afford strong { font-size: 26px; line-height: 1.1; } /* the main answer on its page */
 footer { margin-top: 8px; max-width: 66ch; font-size: 14px; }
 footer p { margin: 0 0 14px; }
 .help { padding-top: 14px; border-top: 2px solid var(--track); font-size: 15px; }

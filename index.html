@@ -39,16 +39,32 @@
       </svg>
       Bad Night
     </div>
+    <!-- Both pages are in this one file, because they share almost everything. Parts
+         marked data-page belong to only one of them, and app.js hides the others. -->
+    <nav aria-label="Pages">
+      <a href="#cost" aria-current="page">What will it cost?</a>
+      <a href="#budget">What can I afford?</a>
+    </nav>
   </header>
   <main>
     <!-- The game menu is invisible and sits on top of the underlined word -->
-    <h1>What will a night of
-      <span class="game-picker"><span id="game-name">blackjack</span><select id="game" aria-label="Game"></select></span>
-      cost you?</h1>
+    <h1><span data-page="cost">What will a night of</span><span data-page="budget" hidden>How much can you bet at</span>
+      <span class="nowrap"><span class="game-picker"><span id="game-name">blackjack</span><select id="game" aria-label="Game"></select></span><span data-page="budget" hidden>?</span></span>
+      <span data-page="cost">cost you?</span></h1>
 
     <div class="columns">
       <form id="inputs">
-        <div>
+        <div data-page="budget" hidden>
+          <div class="question"><label for="budget-amount">How much are you happy to lose?</label></div>
+          <div class="bet-row">
+            <button type="button" class="bill" data-budget="200">$200</button>
+            <button type="button" class="bill" data-budget="500">$500</button>
+            <button type="button" class="bill" data-budget="1000">$1,000</button>
+            <span class="bet-box">$<input id="budget-amount" type="number" min="20" max="100000" step="any" value="500" inputmode="decimal" required></span>
+          </div>
+        </div>
+
+        <div data-page="cost">
           <div class="question"><label for="bet" id="bet-label">Bet per hand</label></div>
           <div class="bet-row">
             <button type="button" class="chip red" data-bet="5">$5</button>
@@ -101,8 +117,12 @@
       </form>
 
       <div class="outcome">
+        <div id="afford" class="answer" data-page="budget" aria-live="polite" hidden>
+          <p><strong id="afford-bet"></strong></p>
+          <p id="afford-text"></p>
+        </div>
         <section id="results" aria-label="Range of results">
-          <p>Bad night <strong id="p10"></strong> <small>10% do worse</small></p>
+          <p>Bad night <strong id="p10"></strong> <small data-page="cost">10% do worse</small><small data-page="budget" hidden>10% lose it all</small></p>
           <p>Typical night <strong id="p50"></strong></p>
           <p>Good night <strong id="p90"></strong> <small>10% do better</small></p>
           <!-- app.js fills these with chips -->
@@ -110,7 +130,7 @@
           <div class="break-even">Break even</div>
           <div class="stack lost"></div><div class="stack lost"></div><div class="stack lost"></div>
         </section>
-        <div id="bring" aria-live="polite" hidden>
+        <div id="bring" class="answer" data-page="cost" aria-live="polite" hidden>
           <p><strong id="bring-text"></strong></p>
           <p>That’s more than the bad night because you can dip lower along the way, then recover. If it’s more than you’re happy to lose, bet less or play for less time.</p>
         </div>
@@ -119,7 +139,7 @@
       <div>
         <p id="summary" aria-live="polite"></p>
         <footer>
-          <p><strong>These are estimates, not predictions.</strong> About one night in 10 is worse than the bad night, and about one in 10 is better than the good one. <span id="assumptions"></span></p>
+          <p><strong>These are estimates, not predictions.</strong> <span data-page="cost">About one night in 10 is worse than the bad night, and about one in 10 is better than the good one.</span><span data-page="budget" hidden>They assume you stop when your budget is gone, which happens on about one night in 10. About one in 10 is better than the good night.</span> <span id="assumptions"></span></p>
           <!-- Helpline details checked December 2026 on the page linked below -->
           <p class="help"><strong>Keep it fun.</strong> Only bet what you’re happy to pay for a night out. If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text <a href="tel:+18006973738">1-800-MY-RESET (1-800-697-3738)</a> (standard text rates may apply), or <a href="https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/" target="_blank" rel="noopener">read about the helpline</a> from the National Council on Problem Gambling.</p>
           <!-- If you add anything that collects data or loads from another site, update this note -->

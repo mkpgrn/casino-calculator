@@ -4,7 +4,11 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
 // What the player has chosen. Every tap or slide changes this, then calls update().
-const choices = { game: "blackjack", table: "typical", zeros: "two", odds: "none", bet: 25, hours: 2 };
+const choices = { game: "blackjack", table: "typical", zeros: "two", odds: "none", bet: 25, budget: 500, hours: 2 };
+
+// Which page is open: "cost" starts from a bet, "budget" starts from a budget. It's
+// in the address (#budget), so each page has its own link and the back button works.
+const currentPage = () => (location.hash === "#budget" ? "budget" : "cost");
 
 // Rounds to two leading digits ($2,606 becomes $2,600), because these are
 // estimates and exact-looking dollars would promise too much.
@@ -38,6 +42,15 @@ function drawStacks(results) {
   all(".lost").forEach((stack, i) => (stack.innerHTML = "<i></i>".repeat(chips(-results[i]))));
 }
 
+// Shows the parts of the page that belong to this tab, and hides the other tab's.
+function showPage(page) {
+  for (const part of all("[data-page]")) part.hidden = part.dataset.page !== page;
+  for (const tab of all("nav a")) {
+    if (tab.hash === "#" + page) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+}
+
 // Makes the inputs match the choices: which chip is ringed, slider position, etc.
 function showChoices(game) {
   byId("game").value = choices.game;
@@ -46,6 +59,10 @@ function showChoices(game) {
 
   for (const chip of all("[data-bet]")) {
     chip.setAttribute("aria-pressed", Number(chip.dataset.bet) === choices.bet);
+  }
+
+  for (const bill of all("[data-budget]")) {
+    bill.setAttribute("aria-pressed", Number(bill.dataset.budget) === choices.budget);
   }
 
   byId("hours").value = choices.hours;
@@ -74,22 +91,28 @@ function showChoices(game) {
 
 function update() {
   const game = GAMES[choices.game];
+  const onBudget = currentPage() === "budget";
+  showPage(currentPage());
   showChoices(game);
 
-  const valid = byId("bet").checkValidity();
+  const valid = byId(onBudget ? "budget-amount" : "bet").checkValidity();
   byId("results").classList.toggle("waiting", !valid);
-  byId("bring").hidden = !valid;
   if (!valid) {
-    byId("summary").textContent = "Enter a bet of $1 to $100,000.";
+    byId("bring").hidden = byId("afford").hidden = true;
+    byId("summary").textContent = onBudget ? "Enter a budget of $20 to $100,000." : "Enter a bet of $1 to $100,000.";
     return;
   }
 
   const table = choices.table in game.tables ? choices.table : "typical";
-  const result = calculateSession({ ...choices, table });
-  byId("p10").textContent = winOrLose(result.p10);
+  const bet = onBudget ? betToAfford({ ...choices, table }) : choices.bet;
+  const result = calculateSession({ ...choices, table, bet });
+  const budget = "$" + wholeNumber(choices.budget);
+  // With a fixed budget, about 1 night in 10 loses all of it, so that's the bad night.
+  const badNight = onBudget ? -choices.budget : result.p10;
+  byId("p10").textContent = onBudget ? `Lose ${budget}` : winOrLose(badNight);
   byId("p50").textContent = winOrLose(result.p50);
   byId("p90").textContent = winOrLose(result.p90);
-  drawStacks([result.p10, result.p50, result.p90]);
+  drawStacks([badNight, result.p50, result.p90]);
 
   const facts = factsFor(choices);
   const withOdds = result.totalOdds > 0;
@@ -100,9 +123,22 @@ function update() {
   byId("summary").textContent = withOdds
     ? `You’d bet $${wholeNumber(result.totalBet)} on the pass line, plus about ${about(result.totalOdds)} in odds, over ${wholeNumber(result.rounds)} ${game.round}s.`
     : `You’d bet $${wholeNumber(result.totalBet)} in total over ${wholeNumber(result.rounds)} ${game.round}s.`;
+
+  const wholeNight = `the full ${choices.hours === 1 ? "hour" : `${choices.hours} hours`}`;
   byId("bring-text").textContent =
-    `Bring about ${about(result.bring)} for a 9 in 10 chance of lasting ` +
-    `the full ${choices.hours === 1 ? "hour" : `${choices.hours} hours`}.`;
+    `Bring about ${about(result.bring)} for a 9 in 10 chance of lasting ${wholeNight}.`;
+
+  const betText = "$" + (bet < 1 ? bet.toFixed(2) : wholeNumber(bet));
+  byId("afford-bet").textContent =
+    `Bet up to ${betText} ` +
+    (game.odds ? `on the pass line${withOdds ? `, plus ${choices.odds} odds` : ""}` : `a ${game.round}`);
+  let advice = `That gives your ${budget} a 9 in 10 chance of lasting ${wholeNight}.`;
+  if (bet < 5) {
+    advice += " Few casino tables take bets that small.";
+    if (choices.hours > 1) advice += " If you play for less time, you can bet more.";
+  }
+  byId("afford-text").textContent = advice;
+
   byId("assumptions").textContent =
     `Assumes the same bet every ${game.round} and ${game.betType}${note}. ` +
     `Uses a ${Number((facts.houseEdge * 100).toFixed(2))}% house edge${withOdds ? " on the pass line and none on odds" : ""}, ` +
@@ -117,12 +153,13 @@ function update() {
 
 // Start from the choices made last time, if there are any.
 try {
-  const { game, table, zeros, odds, bet, hours } = localStorage;
+  const { game, table, zeros, odds, bet, budget, hours } = localStorage;
   if (game in GAMES) choices.game = game;
   if (table) choices.table = table;
   if (zeros in GAMES.roulette.zeros) choices.zeros = zeros;
   if (odds in GAMES.craps.odds) choices.odds = odds;
   if (bet >= 1 && bet <= 100000) choices.bet = Number(bet);
+  if (budget >= 20 && budget <= 100000) choices.budget = Number(budget);
   if (hours) choices.hours = Math.min(24, Math.max(1, Math.round(hours) || choices.hours));
 } catch {}
 
@@ -130,6 +167,7 @@ byId("game").replaceChildren(
   ...Object.entries(GAMES).map(([key, { name }]) => new Option(name, key))
 );
 byId("bet").value = choices.bet;
+byId("budget-amount").value = choices.budget;
 
 // When something is tapped, typed or moved, record it and update the page.
 byId("game").addEventListener("input", (event) => {
@@ -140,6 +178,10 @@ byId("bet").addEventListener("input", (event) => {
   choices.bet = Number(event.target.value);
   update();
 });
+byId("budget-amount").addEventListener("input", (event) => {
+  choices.budget = Number(event.target.value);
+  update();
+});
 byId("hours").addEventListener("input", (event) => {
   choices.hours = Number(event.target.value);
   update();
@@ -148,6 +190,13 @@ for (const chip of all("[data-bet]")) {
   chip.addEventListener("click", () => {
     choices.bet = Number(chip.dataset.bet);
     byId("bet").value = choices.bet;
+    update();
+  });
+}
+for (const bill of all("[data-budget]")) {
+  bill.addEventListener("click", () => {
+    choices.budget = Number(bill.dataset.budget);
+    byId("budget-amount").value = choices.budget;
     update();
   });
 }
@@ -170,5 +219,6 @@ for (const button of all("[data-odds]")) {
   });
 }
 byId("inputs").addEventListener("submit", (event) => event.preventDefault());
+window.addEventListener("hashchange", update); // a tab was tapped, or the back button
 
 update();

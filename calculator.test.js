@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require("node:test");
 const assert = require("node:assert");
-const { GAMES, calculateSession } = require("./calculator.js");
+const { GAMES, calculateSession, betToAfford } = require("./calculator.js");
 
 const night = { game: "blackjack", bet: 100, hours: 4, table: "typical" };
 
@@ -204,6 +204,28 @@ test("you need to bring more than the bad night's loss, and more for longer nigh
     const at = (hours) => calculateSession({ game, bet: 25, hours, table: "typical", zeros: "two", odds: "none" });
     assert.ok(at(2).bring > -at(2).p10, game);
     assert.ok(at(24).bring > at(2).bring, game);
+  }
+});
+
+test("the bet a budget affords is the bring math backwards", () => {
+  const twoHours = { game: "blackjack", hours: 2, table: "typical" };
+  const { bring } = calculateSession({ ...twoHours, bet: 25 }); // about $580
+  assert.equal(betToAfford({ ...twoHours, budget: bring }), 25);
+  assert.equal(betToAfford({ ...twoHours, budget: 580 }), 25); // $24.97 isn't cut to $24
+  assert.equal(betToAfford({ ...twoHours, budget: 200 }), 8); // $8.61 is cut to $8
+});
+
+test("a budget lasts about 9 nights in 10, or more, at the bet it affords", () => {
+  for (const { ends, ...choices } of exactSessions()) {
+    for (const hours of [1, 2, 6]) {
+      for (const budget of [20, 200, 1000, 100000]) {
+        const session = { ...choices, hours, table: "typical" };
+        const bet = betToAfford({ ...session, budget });
+        const { rounds, bring } = calculateSession({ ...session, bet });
+        assert.ok(bet > 0 && bring <= budget * 1.01);
+        assert.ok(exactChanceOfLasting(ends, rounds, budget / bet) > 0.87);
+      }
+    }
   }
 });
 
