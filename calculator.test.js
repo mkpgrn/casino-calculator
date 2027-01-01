@@ -60,20 +60,22 @@ test("craps' edge matches the dice: the pass line wins 244 times in 495", () => 
   assertClose(GAMES.craps.houseEdge, 251 / 495 - 244 / 495, 0.0001);
 });
 
-// Plays out every way a craps round can end, with its chance and what it pays.
+// Plays out every way a craps round can end, with its chance, what it pays and
+// the money you needed on the table.
 // takes(point) is how many times the pass line bet goes behind the line.
 function crapsRound(takes) {
   const ends = [
-    { chance: 8 / 36, pays: 1 }, // 7 or 11 on the first roll wins
-    { chance: 4 / 36, pays: -1 }, // 2, 3 or 12 loses
+    { chance: 8 / 36, pays: 1, stake: 1 }, // 7 or 11 on the first roll wins
+    { chance: 4 / 36, pays: -1, stake: 1 }, // 2, 3 or 12 loses
   ];
   // ways: how many of the 36 rolls make that point. Six of them make a 7.
   const points = { 4: [3, 2 / 1], 5: [4, 3 / 2], 6: [5, 6 / 5], 8: [5, 6 / 5], 9: [4, 3 / 2], 10: [3, 2 / 1] };
   let averageBet = 0;
   for (const [point, [ways, oddsPay]] of Object.entries(points)) {
     const wins = ways / (ways + 6);
-    ends.push({ chance: (ways / 36) * wins, pays: 1 + takes(point) * oddsPay });
-    ends.push({ chance: (ways / 36) * (1 - wins), pays: -1 - takes(point) });
+    const stake = 1 + takes(point);
+    ends.push({ chance: (ways / 36) * wins, pays: 1 + takes(point) * oddsPay, stake });
+    ends.push({ chance: (ways / 36) * (1 - wins), pays: -stake, stake });
     averageBet += (ways / 36) * takes(point);
   }
   const average = ends.reduce((sum, { chance, pays }) => sum + chance * pays, 0);
@@ -108,9 +110,9 @@ test("taking odds widens a craps night without changing the typical one", () => 
 
 // Chances for eight decks.
 const baccaratEnds = [
-  { chance: 0.458597, pays: 0.95 }, // Banker wins, less the 5% commission
-  { chance: 0.446247, pays: -1 },
-  { chance: 0.095156, pays: 0 }, // a tie, where no money moves
+  { chance: 0.458597, pays: 0.95, stake: 1 }, // Banker wins, less the 5% commission
+  { chance: 0.446247, pays: -1, stake: 1 },
+  { chance: 0.095156, pays: 0, stake: 1 }, // a tie, where no money moves
 ];
 
 test("baccarat's edge matches the cards: Banker wins pay 0.95", () => {
@@ -138,18 +140,22 @@ function exactTotals(ends, rounds) {
   return [...chances].map((chance, slot) => ({ chance, total: (slot - middle) / 20 }));
 }
 
-test("the bell curve stays close to the exact chances, even for one hour", () => {
-  // Blackjack is missing because its many payouts would need a published table.
+// Every way to play the games whose chances can be worked out exactly.
+// Blackjack is missing because its many payouts would need a published table.
+function exactSessions() {
   const sessions = [{ game: "baccarat", ends: baccaratEnds }];
   for (const [zeros, green] of Object.entries(greenPockets)) {
     const win = 18 / (36 + green);
-    sessions.push({ game: "roulette", zeros, ends: [{ chance: win, pays: 1 }, { chance: 1 - win, pays: -1 }] });
+    sessions.push({ game: "roulette", zeros, ends: [{ chance: win, pays: 1, stake: 1 }, { chance: 1 - win, pays: -1, stake: 1 }] });
   }
   for (const [odds, takes] of Object.entries(oddsTakenOn)) {
     sessions.push({ game: "craps", odds, ends: crapsRound(takes).ends });
   }
+  return sessions;
+}
 
-  for (const { ends, ...choices } of sessions) {
+test("the bell curve stays close to the exact chances, even for one hour", () => {
+  for (const { ends, ...choices } of exactSessions()) {
     for (const hours of [1, 2]) {
       const { rounds, p10, p50, p90 } = calculateSession({ ...choices, hours, bet: 1, table: "typical" });
       const totals = exactTotals(ends, rounds);
@@ -161,6 +167,43 @@ test("the bell curve stays close to the exact chances, even for one hour", () =>
       assertClose(chanceOf((total) => total < p50), 0.5, 0.05);
       assertClose(chanceOf((total) => total > p90), 0.1, 0.02);
     }
+  }
+});
+
+// The exact chance that this much money, in bets, covers every bet all night.
+// Like exactTotals, but a night stops counting once the next bet can't be covered.
+function exactChanceOfLasting(ends, rounds, money) {
+  const inSteps = (bets) => Math.round(bets * 20);
+  const start = Math.floor(money * 20);
+  let chances = new Float64Array(start + rounds * Math.max(...ends.map(({ pays }) => inSteps(pays))) + 1);
+  chances[start] = 1;
+  for (let round = 0; round < rounds; round++) {
+    const next = new Float64Array(chances.length);
+    for (let cash = 0; cash < chances.length; cash++) {
+      if (chances[cash] === 0) continue;
+      for (const { chance, pays, stake } of ends) {
+        if (cash >= inSteps(stake)) next[cash + inSteps(pays)] += chances[cash] * chance;
+      }
+    }
+    chances = next;
+  }
+  return chances.reduce((sum, chance) => sum + chance, 0);
+}
+
+test("the money to bring lasts about 9 nights in 10", () => {
+  for (const { ends, ...choices } of exactSessions()) {
+    for (const hours of [1, 2, 6]) {
+      const { rounds, bring } = calculateSession({ ...choices, hours, bet: 1, table: "typical" });
+      assertClose(exactChanceOfLasting(ends, rounds, bring), 0.9, 0.03);
+    }
+  }
+});
+
+test("you need to bring more than the bad night's loss, and more for longer nights", () => {
+  for (const game of Object.keys(GAMES)) {
+    const at = (hours) => calculateSession({ game, bet: 25, hours, table: "typical", zeros: "two", odds: "none" });
+    assert.ok(at(2).bring > -at(2).p10, game);
+    assert.ok(at(24).bring > at(2).bring, game);
   }
 });
 

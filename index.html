@@ -100,23 +100,31 @@
         </div>
       </form>
 
-      <section id="results" aria-label="Range of results">
-        <p>Bad night <strong id="p10"></strong> <small>10% do worse</small></p>
-        <p>Typical night <strong id="p50"></strong></p>
-        <p>Good night <strong id="p90"></strong> <small>10% do better</small></p>
-        <!-- app.js fills these with chips -->
-        <div class="stack won"></div><div class="stack won"></div><div class="stack won"></div>
-        <div class="break-even">Break even</div>
-        <div class="stack lost"></div><div class="stack lost"></div><div class="stack lost"></div>
-      </section>
-    </div>
+      <div class="outcome">
+        <section id="results" aria-label="Range of results">
+          <p>Bad night <strong id="p10"></strong> <small>10% do worse</small></p>
+          <p>Typical night <strong id="p50"></strong></p>
+          <p>Good night <strong id="p90"></strong> <small>10% do better</small></p>
+          <!-- app.js fills these with chips -->
+          <div class="stack won"></div><div class="stack won"></div><div class="stack won"></div>
+          <div class="break-even">Break even</div>
+          <div class="stack lost"></div><div class="stack lost"></div><div class="stack lost"></div>
+        </section>
+        <div id="bring" aria-live="polite" hidden>
+          <p><strong id="bring-text"></strong></p>
+          <p>That’s more than the bad night because you can dip lower along the way, then recover. If it’s more than you’re happy to lose, bet less or play for less time.</p>
+        </div>
+      </div>
 
-    <p id="summary" aria-live="polite"></p>
-    <footer>
-      <p><strong>These are estimates, not predictions.</strong> About one night in 10 is worse than the bad night, and about one in 10 is better than the good one. <span id="assumptions"></span></p>
-      <!-- Helpline details checked December 2026 on the page linked below -->
-      <p class="help"><strong>Keep it fun.</strong> Only bet what you’re happy to pay for a night out. If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text <a href="tel:+18006973738">1-800-MY-RESET (1-800-697-3738)</a> (standard text rates may apply), or <a href="https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/" target="_blank" rel="noopener">read about the helpline</a> from the National Council on Problem Gambling.</p>
-    </footer>
+      <div>
+        <p id="summary" aria-live="polite"></p>
+        <footer>
+          <p><strong>These are estimates, not predictions.</strong> About one night in 10 is worse than the bad night, and about one in 10 is better than the good one. <span id="assumptions"></span></p>
+          <!-- Helpline details checked December 2026 on the page linked below -->
+          <p class="help"><strong>Keep it fun.</strong> Only bet what you’re happy to pay for a night out. If gambling stops being fun, for you or someone you know, free and confidential help is available 24/7 in the US. Call or text <a href="tel:+18006973738">1-800-MY-RESET (1-800-697-3738)</a> (standard text rates may apply), or <a href="https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/" target="_blank" rel="noopener">read about the helpline</a> from the National Council on Problem Gambling.</p>
+        </footer>
+      </div>
+    </div>
   </main>
   <script src="calculator.js"></script>
   <script src="app.js"></script>

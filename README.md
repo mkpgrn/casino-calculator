@@ -4,7 +4,7 @@ This casino session calculator helps visitors understand their expected wins and
 
 **[Try it](https://goodnightbadnight.com/)**
 
-<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night" width="375">
+<img src="screenshot.png" alt="The calculator showing a two-hour blackjack session at $25 a hand: lose $460 on a bad night, lose $26 on a typical night, win $410 on a good night. Below, it suggests bringing about $580 for a 9 in 10 chance of lasting the full 2 hours" width="375">
 
 ## Why I built it
 
@@ -25,6 +25,8 @@ Pick a game, a bet, how long you'll play and how busy the table is. The app show
 For craps, the app asks how much odds you take instead of how busy the table is. Odds have no house edge, so they don't change the typical night. They only make the bad nights worse and the good nights better.
 
 For roulette, it asks how many green zeros are on the wheel. Every extra zero costs you more: going from one to three nearly triples the typical loss.
+
+It also suggests **how much to bring** for a 9 in 10 chance of lasting the whole time. That's more than the bad night's loss, because the bad night only counts where you end up. Many nights dip lower along the way and then recover, but only if you still have money to play with.
 
 Two forces set those numbers. The **house edge** is the casino's average cut of every bet, so the expected loss grows in step with how much you play. **Luck** spreads the results out, but more slowly: four times as many bets gives only twice the swing. The longer you play, the more the house edge matters.
 

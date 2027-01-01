@@ -75,7 +75,10 @@ h1 {
 .columns { display: grid; gap: 26px 48px; }
 @media (min-width: 700px) {
   /* 328px is the room the chips and bet box need to share a row */
-  .columns { grid-template-columns: minmax(328px, 1fr) 1fr; column-gap: 32px; }
+  .columns { grid-template-columns: minmax(328px, 1fr) 1fr; grid-template-rows: auto 1fr; column-gap: 32px; }
+  /* The results fill the right side, beside both the inputs and the text below
+     them, so tall chip stacks never push that text down. */
+  .outcome { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 form { display: grid; gap: 20px; align-content: start; }
@@ -183,7 +186,10 @@ output { font-size: 22px; font-weight: 800; }
   background: linear-gradient(90deg, var(--chip) 21%, #fff 0 32%, var(--chip) 0 53%, #fff 0 65%, var(--chip) 0 84%, #fff 0 91%, var(--chip) 0);
 }
 
-#summary { margin: 20px 0 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
+#summary { margin: 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
+#bring { margin: 24px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--field); font-size: 15px; }
+#bring p { margin: 0; }
+#bring strong { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 footer { margin-top: 8px; max-width: 66ch; font-size: 14px; }
 footer p { margin: 0 0 14px; }
 .help { padding-top: 14px; border-top: 2px solid var(--track); font-size: 15px; }
