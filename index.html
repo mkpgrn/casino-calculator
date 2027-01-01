@@ -5,7 +5,7 @@
   <title>Casino session calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="See what a bad, typical and good night looks like at blackjack, roulette, craps or baccarat.">
-  <meta name="theme-color" content="#e0cb96">
+  <meta name="theme-color" content="#d2b876">
 
   <!-- The preview people see when the link is shared. The image needs its full address. -->
   <meta property="og:type" content="website">
@@ -27,6 +27,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <div class="brand">
+      <!-- The logo: green chips above the break-even line, red chips below it -->
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <g fill="var(--green)"><rect x="21.5" y="2.6" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M24.5 2.6h2.6v4.6h-2.6zM32.5 2.6h2.6v4.6h-2.6z"/><rect x="21.5" y="8" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M24.5 8h2.6v4.6h-2.6zM32.5 8h2.6v4.6h-2.6z"/><rect x="21.5" y="13.4" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M24.5 13.4h2.6v4.6h-2.6zM32.5 13.4h2.6v4.6h-2.6z"/></g>
+        <rect y="19" width="40" height="2" rx="1" fill="currentColor"/>
+        <g fill="var(--red)"><rect x="1.5" y="22" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M4.5 22h2.6v4.6h-2.6zM12.5 22h2.6v4.6h-2.6z"/><rect x="1.5" y="27.4" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M4.5 27.4h2.6v4.6h-2.6zM12.5 27.4h2.6v4.6h-2.6z"/><rect x="1.5" y="32.8" width="17" height="4.6" rx="1.6"/><path fill="#fff" d="M4.5 32.8h2.6v4.6h-2.6zM12.5 32.8h2.6v4.6h-2.6z"/></g>
+      </svg>
+      Good Night Bad Night
+    </div>
+  </header>
   <main>
     <!-- The game menu is invisible and sits on top of the underlined word -->
     <h1>What will a night of

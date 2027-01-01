@@ -2,6 +2,7 @@
 :root {
   color-scheme: light;
   --background: #e0cb96;
+  --header: #d2b876; /* index.html repeats this as theme-color, for the browser bar */
   --text: #241b08;
   --field: #f6edd4; /* behind things you type in or choose from */
   --track: #c5ab69; /* the unfilled part of the slider */
@@ -24,6 +25,22 @@ main { max-width: 900px; margin: 0 auto; padding: 24px 20px 32px; }
 button, input { border: 0; background: none; color: inherit; font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+/* The name and logo, in a band across the top */
+header { background: var(--header); }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 900px; /* the same as main, so the two line up */
+  margin: 0 auto;
+  padding: 10px 20px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.brand svg { flex: none; width: 36px; height: 36px; }
 
 /* Title, with the game menu inside it */
 h1 {
