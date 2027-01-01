@@ -18,9 +18,9 @@ This calculator fills in those numbers.
 
 Pick a game, a bet, how long you'll play and how busy the table is. The app shows three results:
 
-- **Typical night:** the middle result. Half of nights are worse and half are better.
-- **Bad night:** 1 night in 10 is worse than this.
-- **Good night:** 1 night in 10 is better than this.
+- **Typical night:** the middle result. About half of nights are worse and half are better.
+- **Bad night:** about 1 night in 10 is worse than this.
+- **Good night:** about 1 night in 10 is better than this.
 
 For craps, the app asks how much odds you take instead of how busy the table is. Odds have no house edge, so they don't change the typical night. They only make the bad nights worse and the good nights better.
 

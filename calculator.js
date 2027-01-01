@@ -87,6 +87,9 @@ const GAMES = {
 
 // On a bell curve, 10% of results fall more than 1.2816 standard deviations
 // below the middle, and 10% fall more than 1.2816 above it.
+// Real results move in steps, so a smooth curve is only close. For roulette,
+// craps and baccarat, calculator.test.js checks it against the exact chances:
+// even for one hour, each "1 night in 10" is really between 8% and 12%.
 const TEN_PERCENT_POINT = 1.2816;
 
 // A game's facts, with the zeros (roulette) or odds (craps) the player chose.
@@ -115,6 +118,9 @@ function calculateSession({ game, bet, hours, table, zeros, odds }) {
     swing,
     // Results from the player's side: negative means money lost.
     p10: -expectedLoss - TEN_PERCENT_POINT * swing,
+    // The typical night is the average, which is close to the exact middle. The
+    // exact middle jumps a whole bet or two at a time, so an hour of craps would
+    // look free.
     p50: -expectedLoss,
     p90: -expectedLoss + TEN_PERCENT_POINT * swing,
   };

@@ -78,20 +78,21 @@ function crapsRound(takes) {
   }
   const average = ends.reduce((sum, { chance, pays }) => sum + chance * pays, 0);
   const variance = ends.reduce((sum, { chance, pays }) => sum + chance * (pays - average) ** 2, 0);
-  return { edge: -average, standardDeviation: Math.sqrt(variance), averageBet };
+  return { ends, edge: -average, standardDeviation: Math.sqrt(variance), averageBet };
 }
 
+const oddsTakenOn = {
+  none: () => 0,
+  "1x": () => 1,
+  "2x": () => 2,
+  "3-4-5x": (point) => ({ 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 })[point],
+  "10x": () => 10,
+};
+
 test("craps odds match the dice: bigger swings, same expected loss", () => {
-  const takes = {
-    none: () => 0,
-    "1x": () => 1,
-    "2x": () => 2,
-    "3-4-5x": (point) => ({ 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 })[point],
-    "10x": () => 10,
-  };
-  assert.deepEqual(Object.keys(GAMES.craps.odds), Object.keys(takes));
+  assert.deepEqual(Object.keys(GAMES.craps.odds), Object.keys(oddsTakenOn));
   for (const [odds, ours] of Object.entries(GAMES.craps.odds)) {
-    const exact = crapsRound(takes[odds]);
+    const exact = crapsRound(oddsTakenOn[odds]);
     assertClose(GAMES.craps.houseEdge, exact.edge, 0.0001);
     assertClose(ours.standardDeviation, exact.standardDeviation, 0.005);
     assertClose(ours.averageBet, exact.averageBet, 0.0001);
@@ -105,9 +106,62 @@ test("taking odds widens a craps night without changing the typical one", () => 
   assert.ok(craps("10x").p90 > craps("2x").p90 && craps("2x").p90 > craps("none").p90);
 });
 
+// Chances for eight decks.
+const baccaratEnds = [
+  { chance: 0.458597, pays: 0.95 }, // Banker wins, less the 5% commission
+  { chance: 0.446247, pays: -1 },
+  { chance: 0.095156, pays: 0 }, // a tie, where no money moves
+];
+
 test("baccarat's edge matches the cards: Banker wins pay 0.95", () => {
-  // Chances for eight decks. The rest are ties, where no money moves.
-  assertClose(GAMES.baccarat.houseEdge, 0.446247 - 0.458597 * 0.95, 0.0001);
+  const average = baccaratEnds.reduce((sum, { chance, pays }) => sum + chance * pays, 0);
+  assertClose(GAMES.baccarat.houseEdge, -average, 0.0001);
+});
+
+// The app uses a smooth bell curve, but real results move in steps. This works out
+// the exact chance of every possible total, by adding one round at a time.
+// Totals are counted in twentieths of a bet, so that every payout is a whole number.
+function exactTotals(ends, rounds) {
+  const steps = ends.map(({ chance, pays }) => ({ chance, step: Math.round(pays * 20) }));
+  const biggest = Math.max(...steps.map(({ step }) => Math.abs(step)));
+  const middle = biggest * rounds; // the slot that means "broke even"
+  let chances = new Float64Array(2 * middle + 1);
+  chances[middle] = 1;
+  for (let round = 0; round < rounds; round++) {
+    const next = new Float64Array(chances.length);
+    for (let slot = 0; slot < chances.length; slot++) {
+      if (chances[slot] === 0) continue;
+      for (const { chance, step } of steps) next[slot + step] += chances[slot] * chance;
+    }
+    chances = next;
+  }
+  return [...chances].map((chance, slot) => ({ chance, total: (slot - middle) / 20 }));
+}
+
+test("the bell curve stays close to the exact chances, even for one hour", () => {
+  // Blackjack is missing because its many payouts would need a published table.
+  const sessions = [{ game: "baccarat", ends: baccaratEnds }];
+  for (const [zeros, green] of Object.entries(greenPockets)) {
+    const win = 18 / (36 + green);
+    sessions.push({ game: "roulette", zeros, ends: [{ chance: win, pays: 1 }, { chance: 1 - win, pays: -1 }] });
+  }
+  for (const [odds, takes] of Object.entries(oddsTakenOn)) {
+    sessions.push({ game: "craps", odds, ends: crapsRound(takes).ends });
+  }
+
+  for (const { ends, ...choices } of sessions) {
+    for (const hours of [1, 2]) {
+      const { rounds, p10, p50, p90 } = calculateSession({ ...choices, hours, bet: 1, table: "typical" });
+      const totals = exactTotals(ends, rounds);
+      const chanceOf = (matches) =>
+        totals.reduce((sum, { chance, total }) => (matches(total) ? sum + chance : sum), 0);
+
+      assertClose(chanceOf(() => true), 1, 0.000001);
+      assertClose(chanceOf((total) => total < p10), 0.1, 0.02);
+      assertClose(chanceOf((total) => total < p50), 0.5, 0.05);
+      assertClose(chanceOf((total) => total > p90), 0.1, 0.02);
+    }
+  }
 });
 
 test("every game gives a sensible result at every table", () => {
