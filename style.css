@@ -41,7 +41,6 @@ h1 {
   padding: 0.04em 0.26em 0.1em;
   border-radius: 0.24em;
   background: var(--field); /* matches the other things you can change */
-  color: var(--purple);
 }
 .game-picker::after { /* the arrow */
   content: "";
